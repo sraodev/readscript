@@ -50,7 +50,7 @@ interface ControlsBarProps {
   onToggleSections: () => void;
   onOpenSettings: () => void;
   onReset: () => void;
-  onExit: () => void;
+  onExit?: () => void;
 }
 
 /**
@@ -82,9 +82,14 @@ export default function ControlsBar({
   onReset,
   onExit,
 }: ControlsBarProps) {
+  const preview = !onExit;
+  const playStyle = preview
+    ? "flex h-10 min-w-10 items-center justify-center gap-2 rounded-[10px] bg-[#b8a1ff] px-2 text-sm font-semibold text-[#160e26] hover:bg-[#c8b5ff] sm:px-3"
+    : `rounded-xl p-2 ${isFinished ? "text-green-400 bg-green-400/10" : `${theme.ctrlText} ${theme.ctrlHover}`}`;
+
   return (
     <div
-      className={`fixed bottom-3 left-1/2 z-20 w-[calc(100%-1rem)] max-w-fit transition-all duration-500 sm:bottom-6 ${
+      className={`fixed bottom-3 left-1/2 z-20 w-max max-w-[calc(100%-1rem)] transition-opacity duration-500 sm:bottom-6 ${
         visible ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
       style={{
@@ -99,19 +104,23 @@ export default function ControlsBar({
       }}
     >
       <div
-        className={`flex flex-wrap items-center justify-center gap-0.5 rounded-2xl border ${theme.ctrlBg} px-1.5 py-1 backdrop-blur-xl animate-slide-up sm:gap-1.5 sm:px-3 sm:py-2`}
+        className={`flex flex-wrap items-center justify-center gap-1 rounded-2xl border ${theme.ctrlBg} px-2 py-2 backdrop-blur-xl animate-slide-up max-[350px]:gap-px max-[350px]:px-1 sm:gap-1.5 sm:px-3 [&>button]:cursor-pointer`}
       >
         {/* Play / Pause */}
         <button
           onClick={onTogglePlay}
-          className={`shrink-0 rounded-xl p-2 transition-all ${
-            isFinished
-              ? "text-green-400 bg-green-400/10"
-              : `${theme.ctrlText} ${theme.ctrlHover}`
-          }`}
+          className={`shrink-0 transition-colors ${playStyle}`}
           title="Play/Pause (Space)"
+          aria-label={isPlaying ? "Pause" : "Play"}
+          aria-keyshortcuts="Space"
         >
-          {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+          {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+          {preview && (
+            <>
+              <span className="hidden min-[390px]:inline">{isPlaying ? "Pause" : "Play"}</span>
+              <kbd className="hidden rounded border border-black/20 px-1.5 py-0.5 font-sans text-[11px] font-medium leading-none text-black/70 sm:inline">Space</kbd>
+            </>
+          )}
         </button>
 
         <div className={`h-5 w-px ${theme.ctrlDivider}`} />
@@ -242,14 +251,15 @@ export default function ControlsBar({
           <RotateCcw size={14} />
         </button>
 
-        {/* Exit */}
-        <button
-          onClick={onExit}
-          className={`shrink-0 rounded-lg p-1.5 ${theme.ctrlText} ${theme.ctrlHover}`}
-          title="Exit (Esc)"
-        >
-          <LogOut size={14} />
-        </button>
+        {onExit && (
+          <button
+            onClick={onExit}
+            className={`shrink-0 rounded-lg p-1.5 ${theme.ctrlText} ${theme.ctrlHover}`}
+            title="Exit (Esc)"
+          >
+            <LogOut size={14} />
+          </button>
+        )}
       </div>
     </div>
   );

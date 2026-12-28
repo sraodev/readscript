@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { isHeading } from "@/lib/teleprompter-utils";
 
 /**
@@ -17,6 +17,7 @@ const BREAK_PATTERNS: (() => RegExp)[] = [
 ];
 
 interface SmartLinesOptions {
+  width: number;
   rawLines: string[];
   fontSize: number;
   fontFamily: string;
@@ -37,7 +38,7 @@ function resolveFont(fontFamily: string): string {
 
   // Try to resolve from document's computed style
   try {
-    const computed = getComputedStyle(document.documentElement);
+    const computed = getComputedStyle(document.body);
     const resolved = fontFamily.replace(
       /var\(([^)]+)\)/g,
       (_, varName: string) => {
@@ -65,40 +66,21 @@ function resolveFont(fontFamily: string): string {
  * Recalculates on resize, font change, or margin change.
  */
 export function useSmartLines({
+  width,
   rawLines,
   fontSize,
   fontFamily,
   fontWeight,
   marginX,
 }: SmartLinesOptions): string[] {
-  const [windowWidth, setWindowWidth] = useState(
-    typeof window !== "undefined" ? window.innerWidth : 1200
-  );
-
-  // Track window resize with debounce
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const onResize = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => setWindowWidth(window.innerWidth), 150);
-    };
-    window.addEventListener("resize", onResize);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("resize", onResize);
-    };
-  }, []);
-
-  // Resolve CSS variables in font-family once
-  const resolvedFont = useMemo(() => resolveFont(fontFamily), [fontFamily]);
-
   return useMemo(() => {
-    // Available width = viewport minus both margins
-    const availableWidth = windowWidth * (1 - (marginX * 2) / 100);
+    if (!width) return rawLines;
+    const resolvedFont = resolveFont(fontFamily);
+    const availableWidth = width * (1 - (marginX * 2) / 100);
     // Target ~85% of available so lines don't bump the edge
     const maxLineWidth = availableWidth * 0.85;
 
-    // Off-screen canvas for text measurement
+    // Create off-screen canvas for text measurement
     const ctx = document.createElement("canvas").getContext("2d");
     if (!ctx) return rawLines;
 
@@ -126,7 +108,7 @@ export function useSmartLines({
     }
 
     return result;
-  }, [rawLines, fontSize, resolvedFont, fontWeight, marginX, windowWidth]);
+  }, [rawLines, fontSize, fontFamily, fontWeight, marginX, width]);
 }
 
 /**

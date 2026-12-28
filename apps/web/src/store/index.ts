@@ -29,6 +29,22 @@ export interface Settings {
   fontWeight: number;
 }
 
+export const DEFAULT_SETTINGS: Settings = {
+  fontSize: 40,
+  scrollSpeed: 3,
+  mirrorMode: false,
+  flipVertical: false,
+  textAlign: "center",
+  bgColor: "#000000",
+  textColor: "#cccccc",
+  highlightColor: "#ffffff",
+  countdown: true,
+  marginX: 8,
+  lineHeight: 1.8,
+  fontFamily: "sans",
+  fontWeight: 400,
+};
+
 interface AppState {
   scripts: Script[];
   activeScriptId: string | null;
@@ -56,21 +72,7 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       scripts: [],
       activeScriptId: null,
-      settings: {
-        fontSize: 40,
-        scrollSpeed: 3,
-        mirrorMode: false,
-        flipVertical: false,
-        textAlign: "center",
-        bgColor: "#000000",
-        textColor: "#cccccc",
-        highlightColor: "#ffffff",
-        countdown: true,
-        marginX: 8,
-        lineHeight: 1.8,
-        fontFamily: "sans",
-        fontWeight: 400,
-      },
+      settings: DEFAULT_SETTINGS,
 
       addScript: (title, content) => {
         const id = crypto.randomUUID();

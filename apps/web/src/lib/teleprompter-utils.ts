@@ -48,7 +48,7 @@ export function getThemeClasses(isLight: boolean) {
     ctrlBg: isLight
       ? "bg-black/10 border-black/10"
       : "bg-white/[0.06] border-white/[0.06]",
-    ctrlText: isLight ? "text-black/50" : "text-white/50",
+    ctrlText: isLight ? "text-black/75" : "text-white/80",
     ctrlHover: isLight
       ? "hover:text-black hover:bg-black/10"
       : "hover:text-white hover:bg-white/10",
@@ -75,8 +75,8 @@ export function getThemeClasses(isLight: boolean) {
       ? "border-black/10 bg-white/80 text-black/70 hover:text-black"
       : "border-white/10 bg-white/[0.06] text-white/60 hover:text-white",
     timerBg: isLight
-      ? "bg-black/5 text-black/40"
-      : "bg-white/[0.04] text-white/30",
+      ? "bg-black/5 text-black/65"
+      : "bg-white/[0.04] text-white/60",
     fillerBadge: isLight
       ? "bg-amber-100 text-amber-700"
       : "bg-amber-500/15 text-amber-400",

@@ -51,7 +51,7 @@ export const metadata: Metadata = {
         url: shareImage.src,
         width: shareImage.width,
         height: shareImage.height,
-        alt: "ReadScript: look up, keep reading. A script open under the camera of a MacBook.",
+        alt: "ReadScript, a free teleprompter for browser and Mac, with the current line highlighted.",
       },
     ],
   },

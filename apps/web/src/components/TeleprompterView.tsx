@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAppStore } from "@/store";
-import type { TextAlign } from "@/store";
+import type { Settings, TextAlign } from "@/store";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { useFullscreen } from "@/hooks/useFullscreen";
@@ -28,7 +28,35 @@ interface TeleprompterViewProps {
 export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
   const { activeScriptId, scripts, settings, updateSettings } = useAppStore();
   const script = scripts.find((s) => s.id === activeScriptId);
-  const content = script?.content ?? "";
+  return (
+    <Teleprompter
+      content={script?.content ?? ""}
+      settings={settings}
+      updateSettings={updateSettings}
+      onExit={onExit}
+    />
+  );
+}
+
+interface TeleprompterProps {
+  content: string;
+  settings: Settings;
+  updateSettings: (changes: Partial<Settings>) => void;
+  onExit?: () => void;
+}
+
+export function Teleprompter({ content, settings, updateSettings, onExit }: TeleprompterProps) {
+  const preview = !onExit;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(([entry]) => setViewport(entry.contentRect));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   const {
     fontSize,
@@ -55,9 +83,13 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
 
   // --- Smart line breaking: split paragraphs at natural speech pauses ---
   const rawLines = useMemo(() => parseLines(content), [content]);
+  const displaySize = preview && viewport.width
+    ? Math.max(14, Math.round(fontSize * Math.min(1, viewport.width / 540)))
+    : fontSize;
   const lines = useSmartLines({
+    width: viewport.width,
     rawLines,
-    fontSize,
+    fontSize: displaySize,
     fontFamily: fontFamilyStyle,
     fontWeight,
     marginX,
@@ -74,19 +106,19 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
   }, [lines]);
 
   // --- Core state ---
-  const [currentLine, setCurrentLine] = useState(0);
+  const [currentLine, setCurrentLine] = useState(preview ? 2 : 0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showSections, setShowSections] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // --- Theme ---
   const isLight = useMemo(() => isLightBackground(bgColor), [bgColor]);
   const theme = useMemo(() => getThemeClasses(isLight), [isLight]);
+  const cueColor = preview && !isLight ? "#b8afff" : highlightColor;
 
   // --- Hooks ---
   const { rootRef, isFullscreen, toggle: toggleFullscreen, exit: exitFullscreen } =
@@ -97,28 +129,37 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
 
   const countdownState = useCountdown({
     enabled: countdown,
-    onComplete: () => setIsPlaying(true),
+    onComplete: () => setIsPlaying(!preview),
   });
 
-  const jumpToLine = useCallback(
-    (i: number) => {
-      const el = lineRefs.current[i];
-      const container = containerRef.current;
-      if (el && container) {
-        const targetScroll = el.offsetTop - container.clientHeight * 0.33;
-        container.scrollTop = Math.max(0, targetScroll);
-        setCurrentLine(i);
-        setIsFinished(false);
-        resetControlsTimer();
-      }
-    },
-    [resetControlsTimer]
-  );
+  const centerOnCue = useCallback((i: number) => {
+    const el = lineRefs.current[i];
+    const container = containerRef.current;
+    if (el && container) {
+      container.scrollTop = el.offsetTop + el.offsetHeight / 2 - container.clientHeight * 0.33;
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (preview && !isPlaying) centerOnCue(currentLine);
+  }, [preview, isPlaying, currentLine, lines, viewport, lineHeight, centerOnCue]);
+
+  const jumpToLine = useCallback((i: number) => {
+    centerOnCue(i);
+    setCurrentLine(i);
+    setIsFinished(false);
+    resetControlsTimer();
+  }, [centerOnCue, resetControlsTimer]);
 
   const handleScrollFinished = useCallback(() => {
+    if (preview) {
+      jumpToLine(0);
+      setElapsedSeconds(0);
+      return;
+    }
     setIsPlaying(false);
     setIsFinished(true);
-  }, []);
+  }, [preview, jumpToLine]);
 
   useAutoScroll({
     isPlaying,
@@ -157,21 +198,24 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
   const handleExit = useCallback(() => {
     setIsPlaying(false);
     exitFullscreen();
-    onExit();
+    onExit?.();
   }, [onExit, exitFullscreen]);
 
   const handleReset = useCallback(() => {
     setIsPlaying(false);
-    setIsFinished(false);
-    setCurrentLine(0);
+    jumpToLine(0);
     setElapsedSeconds(0);
-    if (containerRef.current) containerRef.current.scrollTop = 0;
-  }, []);
+  }, [jumpToLine]);
 
   // --- Keyboard shortcuts ---
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (settingsOpen) return;
+      if (preview && (e.metaKey || e.ctrlKey || e.altKey ||
+        (e.target !== document.body && !rootRef.current?.contains(e.target as Node)))) return;
+      if (settingsOpen) {
+        if (e.key === "Escape") setSettingsOpen(false);
+        return;
+      }
       resetControlsTimer();
 
       switch (e.key) {
@@ -201,9 +245,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
           updateSettings({ scrollSpeed: Math.min(10, scrollSpeed + 1) });
           break;
         case "Escape":
-          if (settingsOpen) {
-            setSettingsOpen(false);
-          } else if (isFullscreen) {
+          if (isFullscreen) {
             toggleFullscreen();
           } else {
             handleExit();
@@ -245,6 +287,8 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [
+    preview,
+    rootRef,
     scrollSpeed,
     fontSize,
     mirrorMode,
@@ -271,10 +315,10 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
         ? "text-right"
         : "text-center";
 
-  const controlsVisible = showControls && !countdownState.isActive;
+  const controlsVisible = (showControls || (preview && !isPlaying)) && !countdownState.isActive;
 
   return (
-    <div className="fixed inset-0 z-50 animate-mode-enter">
+    <div className={preview ? "relative h-full [contain:paint]" : "fixed inset-0 z-50 animate-mode-enter"}>
     <div
       ref={rootRef}
       className="absolute inset-0 select-none"
@@ -384,7 +428,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
           >
             <path
               d="M3 3L15 14L3 25"
-              stroke={highlightColor}
+              stroke={cueColor}
               strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -408,7 +452,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
       <div
         className={`pointer-events-none fixed left-0 right-0 z-[5] ${flipVertical ? "bottom-0" : "top-0"}`}
         style={{
-          height: "28vh",
+          height: preview ? "14%" : "28%",
           background: flipVertical
             ? `linear-gradient(to top, ${bgColor} 0%, ${bgColor}e6 20%, ${bgColor}99 50%, ${bgColor}33 75%, transparent 100%)`
             : `linear-gradient(to bottom, ${bgColor} 0%, ${bgColor}e6 20%, ${bgColor}99 50%, ${bgColor}33 75%, transparent 100%)`,
@@ -418,7 +462,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
       <div
         className={`pointer-events-none fixed left-0 right-0 z-[5] ${flipVertical ? "top-0" : "bottom-0"}`}
         style={{
-          height: "35vh",
+          height: "35%",
           background: flipVertical
             ? `linear-gradient(to bottom, ${bgColor} 0%, ${bgColor}f2 15%, ${bgColor}b3 40%, ${bgColor}66 60%, ${bgColor}1a 85%, transparent 100%)`
             : `linear-gradient(to top, ${bgColor} 0%, ${bgColor}f2 15%, ${bgColor}b3 40%, ${bgColor}66 60%, ${bgColor}1a 85%, transparent 100%)`,
@@ -430,7 +474,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
         ref={containerRef}
         className="teleprompter-scroll absolute inset-0 overflow-y-auto overflow-x-hidden"
       >
-        <div style={{ height: "33vh" }} />
+        <div style={{ height: "33%" }} />
 
         <div
           className={`mx-auto flex flex-col ${alignClass}`}
@@ -447,7 +491,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
               line={line}
               index={i}
               currentLine={currentLine}
-              fontSize={fontSize}
+              fontSize={displaySize}
               lineHeight={lineHeight}
               fontWeight={fontWeight}
               fontFamily={fontFamilyStyle}
@@ -459,7 +503,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
           ))}
         </div>
 
-        <div style={{ height: "67vh" }} />
+        <div style={{ height: "67%" }} />
       </div>
 
       {/* ───── Progress bar ───── */}
@@ -469,7 +513,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
         }`}
         style={{
           width: `${progress}%`,
-          backgroundColor: highlightColor,
+          backgroundColor: cueColor,
         }}
       />
 
@@ -495,7 +539,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
         <span>{formatTime(elapsedSeconds)}</span>
         {estimatedRemaining !== null && (
           <>
-            <span className={theme.muted}>/</span>
+            <span className={`hidden sm:inline ${theme.muted}`}>/</span>
             <span className={`hidden sm:inline ${theme.subtle}`}>
               -{formatTime(estimatedRemaining)}
             </span>
@@ -527,7 +571,7 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
         onToggleSections={() => setShowSections((v) => !v)}
         onOpenSettings={() => setSettingsOpen(true)}
         onReset={handleReset}
-        onExit={handleExit}
+        onExit={preview ? undefined : handleExit}
       />
 
       {/* ───── Section markers panel ───── */}
@@ -585,6 +629,9 @@ export default function TeleprompterView({ onExit }: TeleprompterViewProps) {
 
       {/* ───── Settings drawer ───── */}
       <SettingsDrawer
+        preview={preview}
+        settings={settings}
+        updateSettings={updateSettings}
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         isLightBg={isLight}

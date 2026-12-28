@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 interface UseAutoScrollOptions {
   isPlaying: boolean;
@@ -21,26 +21,12 @@ export function useAutoScroll({
   onLineChange,
   onFinished,
 }: UseAutoScrollOptions) {
-  const rafRef = useRef<number | null>(null);
-  const speedRef = useRef(scrollSpeed);
-  const onLineChangeRef = useRef(onLineChange);
-  const onFinishedRef = useRef(onFinished);
-
   useEffect(() => {
-    speedRef.current = scrollSpeed;
-    onLineChangeRef.current = onLineChange;
-    onFinishedRef.current = onFinished;
-  }, [scrollSpeed, onLineChange, onFinished]);
-
-  useEffect(() => {
-    if (!isPlaying || isSuspended) {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-      return;
-    }
+    if (!isPlaying || isSuspended) return;
 
     let lastTime = 0;
     let frameCount = 0;
+    let remainder = 0;
 
     const tick = (time: number) => {
       if (!lastTime) lastTime = time;
@@ -49,18 +35,20 @@ export function useAutoScroll({
 
       const container = containerRef.current;
       if (container) {
-        const pxPerSec = speedRef.current * 18;
+        const pxPerSec = scrollSpeed * 18;
         const maxScroll = container.scrollHeight - container.clientHeight;
-        const newScroll = container.scrollTop + pxPerSec * delta;
+        const newScroll = container.scrollTop + pxPerSec * delta + remainder;
 
         if (newScroll >= maxScroll) {
           container.scrollTop = maxScroll;
           updateLine();
-          onFinishedRef.current();
-          return;
+          onFinished();
+          remainder = 0;
+        } else {
+          container.scrollTop = newScroll;
+          // Carry fractional pixels across frames when the browser rounds scrollTop.
+          remainder = newScroll - container.scrollTop;
         }
-
-        container.scrollTop = newScroll;
       }
 
       frameCount++;
@@ -68,7 +56,7 @@ export function useAutoScroll({
         updateLine();
       }
 
-      rafRef.current = requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     };
 
     const updateLine = () => {
@@ -78,16 +66,14 @@ export function useAutoScroll({
       for (let i = lineRefs.current.length - 1; i >= 0; i--) {
         const el = lineRefs.current[i];
         if (el && el.offsetTop <= markerY) {
-          onLineChangeRef.current(i);
+          onLineChange(i);
           return;
         }
       }
-      onLineChangeRef.current(0);
+      onLineChange(0);
     };
 
-    rafRef.current = requestAnimationFrame(tick);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [isPlaying, isSuspended, containerRef, lineRefs]);
+    let frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [isPlaying, isSuspended, containerRef, lineRefs, scrollSpeed, onLineChange, onFinished]);
 }

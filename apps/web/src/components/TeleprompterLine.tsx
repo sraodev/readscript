@@ -24,8 +24,8 @@ interface TeleprompterLineProps {
  */
 function getLineOpacity(distance: number, isPast: boolean, isActive: boolean): number {
   if (isActive) return 1;
-  if (distance === 1) return isPast ? 0.4 : 0.3;
-  if (distance === 2) return isPast ? 0.3 : 0.18;
+  if (distance === 1) return isPast ? 0.55 : 0.5;
+  if (distance === 2) return isPast ? 0.38 : 0.28;
   if (distance <= 4) return isPast ? 0.2 : 0.12;
   return isPast ? 0.12 : 0.07;
 }
@@ -60,7 +60,7 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
     return (
       <div
         ref={ref}
-        className={`relative cursor-pointer transition-all duration-300 ${isActive ? "line-active" : ""}`}
+        className={`relative cursor-pointer transition-[opacity,color,transform] duration-300 ${isActive ? "line-active" : ""}`}
         onClick={(e) => {
           e.stopPropagation();
           onJump(index);

@@ -1,16 +1,18 @@
 "use client";
 
-import { useAppStore } from "@/store";
+import type { Settings } from "@/store";
 import { X } from "lucide-react";
 
 interface SettingsDrawerProps {
+  preview: boolean;
+  settings: Settings;
+  updateSettings: (changes: Partial<Settings>) => void;
   open: boolean;
   onClose: () => void;
   isLightBg: boolean;
 }
 
-export default function SettingsDrawer({ open, onClose, isLightBg }: SettingsDrawerProps) {
-  const { settings, updateSettings } = useAppStore();
+export default function SettingsDrawer({ open, onClose, isLightBg, settings, updateSettings, preview }: SettingsDrawerProps) {
   const { bgColor, textColor, highlightColor, countdown, flipVertical, marginX, lineHeight, fontFamily, fontWeight } = settings;
 
   const labelClass = isLightBg ? "text-black/50" : "text-white/40";
@@ -24,7 +26,10 @@ export default function SettingsDrawer({ open, onClose, isLightBg }: SettingsDra
   if (!open) return null;
 
   return (
-    <>
+    <div
+      className="fixed inset-0 z-30"
+      style={{ scale: `${settings.mirrorMode ? -1 : 1} ${flipVertical ? -1 : 1}` }}
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 z-30 bg-black/40"
@@ -41,6 +46,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg }: SettingsDra
             <h2 className={`text-sm font-semibold ${textClass}`}>Settings</h2>
             <button
               onClick={onClose}
+              aria-label="Close settings"
               className={`rounded-lg p-1.5 transition-colors ${closeBtn}`}
             >
               <X size={16} />
@@ -200,7 +206,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg }: SettingsDra
                   Behavior
                 </span>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between" hidden={preview}>
                   <span className={`text-sm ${textClass}`}>Countdown</span>
                   <button
                     onClick={() => updateSettings({ countdown: !countdown })}
@@ -264,8 +270,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg }: SettingsDra
                     ["R", "Reverse"],
                     ["A", "Alignment"],
                     ["F", "Fullscreen"],
-                    ["S", "Sections"],
-                    ["Esc", "Exit"],
+                    ...(preview ? [] : [["S", "Sections"], ["Esc", "Exit"]]),
                   ].map(([key, desc]) => (
                     <div key={key} className="flex items-center justify-between">
                       <kbd className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${borderClass}`}>
@@ -280,6 +285,6 @@ export default function SettingsDrawer({ open, onClose, isLightBg }: SettingsDra
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

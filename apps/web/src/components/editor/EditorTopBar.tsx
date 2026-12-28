@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ReadScriptLogo } from "@/components/ReadScriptLogo";
 import { Play, Type, Clock, Download, PanelLeftClose, PanelLeftOpen, Hash, ListOrdered, Eraser } from "lucide-react";
 
 interface EditorTopBarProps {
@@ -30,17 +31,8 @@ export function EditorTopBar({ sidebarOpen, hasContent, wordCount, readMins, onT
         </button>
 
         {!sidebarOpen && (
-          <Link href="/" className="flex items-center gap-2 pl-0.5 animate-fade-in transition-opacity hover:opacity-80">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-white/12 to-white/4">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <rect x="4" y="5" width="12" height="2" rx="1" fill="white" opacity="0.9" />
-                <rect x="4" y="10" width="16" height="2" rx="1" fill="white" />
-                <rect x="4" y="15" width="10" height="2" rx="1" fill="white" opacity="0.4" />
-              </svg>
-            </div>
-            <span className="hidden text-xs font-bold tracking-tight text-white/40 sm:inline">
-              Read<span className="text-white/25">Script</span>
-            </span>
+          <Link href="/" className="pl-0.5 animate-fade-in transition-opacity hover:opacity-80">
+            <ReadScriptLogo compact />
           </Link>
         )}
 

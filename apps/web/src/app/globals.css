@@ -10,15 +10,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-
-  /* Landing page: dark sheets in two tones, cards one step lighter, cream text, one accent. */
-  --color-site-ink: #12110f;
-  --color-site-ink-2: #1b1917;
-  --color-site-ink-3: #262421;
-  --color-site-cream: #efe9de;
-  --color-site-cream-2: #aaa398;
-  --color-site-cream-3: #8a847a;
-  --color-site-accent: #d4291c;
 }
 
 body {
@@ -131,7 +122,7 @@ body {
 
 .reading-pointer.paused {
   animation: none;
-  opacity: 0.4;
+  opacity: 0.8;
 }
 
 /* Mode transition — zoom-fade into teleprompter */
@@ -199,72 +190,6 @@ body {
 .grain-overlay {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
   background-repeat: repeat;
-}
-
-/* ═══════════════════════════════════════════════════════
-   Landing page
-   ═══════════════════════════════════════════════════════ */
-
-.site a:focus-visible {
-  outline: 2px solid #efe9de;
-  outline-offset: 3px;
-}
-
-@keyframes siteRise {
-  from { opacity: 0; transform: translateY(32px); }
-}
-/* Holds a sheet where it is while the next one slides over it.
-   A sheet shorter than the screen is held by its own height. */
-@keyframes sitePin {
-  to { transform: translateY(min(100%, 100vh)); }
-}
-/* Taller sheets keep moving at part speed, so their last lines are not covered at once. */
-@keyframes siteDrift {
-  to { transform: translateY(calc(min(100%, 100vh) * 0.6)); }
-}
-@keyframes siteLit {
-  from { color: #6e685f; }
-}
-@keyframes siteFill {
-  from { transform: scaleX(0); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .site-enter {
-    animation: siteRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  /* Motion tied to the scroll position. A browser without it shows the finished page. */
-  @supports (animation-timeline: view()) {
-    .site-sheet {
-      animation: siteDrift linear both;
-      animation-timeline: view();
-      animation-range: exit;
-    }
-    .site-sheet-pin {
-      animation-name: sitePin;
-    }
-    .site-rise {
-      animation: siteRise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 28%;
-    }
-    .site-track {
-      view-timeline-name: --site-track;
-    }
-    /* --i is an item's place in its row, so each one starts a little after the one before. */
-    .site-lit {
-      animation: siteLit linear both;
-      animation-timeline: --site-track;
-      animation-range: cover calc(16% + var(--i) * 6%) cover calc(26% + var(--i) * 6%);
-    }
-    .site-fill {
-      transform-origin: 0 50%;
-      animation: siteFill linear both;
-      animation-timeline: --site-track;
-      animation-range: cover calc(18% + var(--i) * 8%) cover calc(34% + var(--i) * 8%);
-    }
-  }
 }
 
 /* Custom scrollbar for editor */

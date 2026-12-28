@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ReadScriptLogo } from "@/components/ReadScriptLogo";
 import { Plus, FileText, Trash2, X } from "lucide-react";
 import type { Script } from "@/store";
 import { formatRelativeTime } from "@/lib/format-time";
@@ -35,23 +36,8 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-4">
-          <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-80">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-white/15 to-white/5">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <rect x="4" y="5" width="12" height="2" rx="1" fill="white" opacity="0.9" />
-                <rect x="4" y="10" width="16" height="2" rx="1" fill="white" />
-                <rect x="4" y="15" width="10" height="2" rx="1" fill="white" opacity="0.4" />
-                <path d="M17 14L22 18L17 22" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
-              </svg>
-            </div>
-            <div className="min-w-0">
-              <div className="text-[13px] font-bold tracking-tight leading-tight">
-                Read<span className="text-white/50">Script</span>
-              </div>
-              <div className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/20">
-                Teleprompter
-              </div>
-            </div>
+          <Link href="/" className="transition-opacity hover:opacity-80">
+            <ReadScriptLogo compact />
           </Link>
           <button
             onClick={onClose}

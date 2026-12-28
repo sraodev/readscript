@@ -1,72 +1,51 @@
-import type { ReactNode } from "react";
-import { Heading, Sheet, SOURCE_CODE, Wrap } from "./parts";
+import { Plus } from "lucide-react";
+import { SOURCE_CODE } from "./parts";
 
-const LINK = "underline decoration-site-cream/30 underline-offset-4 transition-colors hover:text-site-cream";
+const GUIDES = `${SOURCE_CODE}/blob/main/docs/user`;
 
-const QUESTIONS: { question: string; answer: ReactNode }[] = [
-  {
-    question: "What is ReadScript?",
-    answer:
-      "ReadScript is a free teleprompter that runs in your browser and as a Mac app. It puts your script beside the camera and scrolls at the speed you set. On a Mac it can also follow your voice and open from the camera notch.",
-  },
-  {
-    question: "Is it free?",
-    answer: (
-      <>
-        Yes. There is no account and no paid plan, and the{" "}
-        <a href={SOURCE_CODE} className={LINK}>
-          code is open source
-        </a>
-        .
-      </>
-    ),
-  },
-  {
-    question: "Where are my scripts kept?",
-    answer: (
-      <>
-        In your browser, or on your Mac. ReadScript has no server for them. This website counts visits with Google
-        Analytics. See{" "}
-        <a href={`${SOURCE_CODE}/blob/main/docs/user/privacy.md`} className={LINK}>
-          what leaves your computer
-        </a>
-        .
-      </>
-    ),
-  },
-  {
-    question: "Does it follow my voice?",
-    answer:
-      "The Mac app does. Your Mac recognises your speech when it supports your language. Otherwise macOS sends the audio to Apple. The web app scrolls at the speed you set.",
-  },
-  {
-    question: "Can people on a video call see my script?",
-    answer: "Not through your camera. If you share your whole screen, they can.",
-  },
-  {
-    question: "Which Macs does it run on?",
-    answer:
-      "Macs with Apple silicon, on macOS 13 or later. On a Mac without a notch, the Island sits at the top of the screen.",
-  },
-];
+function Question({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="group border-b border-white/10">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-[#cecdd7] hover:text-white [&::-webkit-details-marker]:hidden">
+        {title}
+        <Plus aria-hidden size={16} className="shrink-0 text-[#a1a1aa] group-open:rotate-45" />
+      </summary>
+      <div className="space-y-2 pb-5 leading-relaxed text-[#acabb8] [&_a]:text-[#c4b5fd] [&_a]:underline [&_a]:underline-offset-4">
+        {children}
+      </div>
+    </details>
+  );
+}
 
 export function Questions() {
   return (
-    <Sheet id="questions" tone="ink" labelledBy="questions-title" className="pt-[clamp(64px,8vw,112px)] pb-[clamp(96px,10vw,144px)]">
-      <Wrap>
-        <Heading id="questions-title">Questions</Heading>
-
-        <div className="mt-[clamp(32px,4vw,56px)] border-b border-site-cream/10">
-          {QUESTIONS.map(({ question, answer }) => (
-            <div key={question} className="site-rise flex flex-wrap items-baseline gap-x-12 gap-y-2 border-t border-site-cream/10 py-7">
-              <h3 className="flex-[1_1_360px] text-[clamp(22px,2.2vw,30px)] leading-[1.2] font-medium tracking-[-0.025em]">
-                {question}
-              </h3>
-              <p className="max-w-[620px] flex-[1_1_320px] text-[17px] text-site-cream-2">{answer}</p>
-            </div>
-          ))}
-        </div>
-      </Wrap>
-    </Sheet>
+    <section aria-label="Frequently asked questions" className="w-full max-w-[640px] border-t border-white/10 text-sm sm:mt-2">
+      <Question title="How is the Mac app different?">
+        <p>
+          The web app scrolls at a speed you set. The Mac app can follow your voice,
+          pause when you pause, and show your script beside the camera.
+        </p>
+        <p>
+          You’ll need Apple silicon and macOS 13 or later. Open the downloaded DMG and
+          drag ReadScript to Applications. The app is unsigned.{" "}
+          <a href={`${GUIDES}/install.md`}>First launch instructions</a>
+        </p>
+      </Question>
+      <Question title="How do I import a script?">
+        <p>
+          Paste text into the editor or drop in a PDF, DOCX, TXT or Markdown file.
+          To import a Google Doc, select Google Docs and paste a link with “Anyone
+          with the link” viewing access.
+        </p>
+      </Question>
+      <Question title="Where are my scripts stored?">
+        <p>
+          Your scripts stay in this browser or on your Mac. They don’t sync between
+          devices. Clearing site data removes the scripts you saved in your browser.
+          The site uses Google Analytics to count visits.{" "}
+          <a href={`${GUIDES}/privacy.md`}>Privacy details</a>
+        </p>
+      </Question>
+    </section>
   );
 }
