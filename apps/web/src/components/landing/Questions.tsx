@@ -1,7 +1,5 @@
 import { Plus } from "lucide-react";
-import { SOURCE_CODE } from "./parts";
-
-const GUIDES = `${SOURCE_CODE}/blob/main/docs/user`;
+import Link from "next/link";
 
 function Question({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -28,7 +26,7 @@ export function Questions() {
         <p>
           You’ll need Apple silicon and macOS 13 or later. Open the downloaded DMG and
           drag ReadScript to Applications. The app is unsigned.{" "}
-          <a href={`${GUIDES}/install.md`}>First launch instructions</a>
+          <Link href="/help#install-mac">First launch instructions</Link>
         </p>
       </Question>
       <Question title="How do I import a script?">
@@ -43,7 +41,7 @@ export function Questions() {
           Your scripts stay in this browser or on your Mac. They don’t sync between
           devices. Clearing site data removes the scripts you saved in your browser.
           The site uses Google Analytics to count visits.{" "}
-          <a href={`${GUIDES}/privacy.md`}>Privacy details</a>
+          <Link href="/privacy">Privacy details</Link>
         </p>
       </Question>
     </section>

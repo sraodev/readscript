@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import appPicture from "@/components/landing/mac-app.webp";
+import startMenuPicture from "@/components/landing/mac-start-menu.webp";
+import { SitePage } from "@/components/landing/SiteShell";
+import { MAC_DOWNLOAD, SECTION_HEADING, TEXT_LINK } from "@/components/landing/parts";
+
+// This is the website's page about the Mac app. The app's own first screen is page.mac.tsx, beside it.
+export const metadata: Metadata = {
+  title: "Teleprompter for Mac",
+  description:
+    "A free teleprompter app for the Mac. It opens your script from the camera notch, follows your voice, and works in full screen or on teleprompter glass.",
+};
+
+const WAYS = [
+  { name: "Island", text: "Opens from the camera notch, above your other apps. On a Mac without a notch it sits at the top of the screen." },
+  { name: "Full screen", text: "Fills the display with large lines." },
+  { name: "Glass teleprompter", text: "Fills the display with mirrored text, so it reads the right way round in the glass." },
+];
+
+const HANDS_FREE = [
+  { name: "Follow my voice", text: "Speak and the script moves with you. Stop and it waits. Turn it off and the script scrolls at a steady speed." },
+  { name: "Finish in", text: "Choose how long you want to talk, and ReadScript sets the speed." },
+  { name: "Keys from any app", text: "⌃⇧Space starts and pauses. ⌃⇧− slows down and ⌃⇧= speeds up, even while another app is in front." },
+  { name: "Clicker or foot pedal", text: "Turn it on in Settings. Next starts and pauses the script, and back goes back." },
+];
+
+function Points({ items, className = "" }: { items: { name: string; text: string }[]; className?: string }) {
+  return (
+    <dl className={className}>
+      {items.map(({ name, text }) => (
+        <div key={name} className="border-t border-white/10 py-5">
+          <dt className="font-semibold">{name}</dt>
+          <dd className="mt-1 max-w-[520px] leading-relaxed text-[#b7b8c1]">{text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export default function MacPage() {
+  return (
+    <SitePage
+      path="/mac"
+      title="ReadScript for Mac"
+      intro="A full app for your scripts. It opens them beside the camera, above your other apps, and can follow your voice."
+    >
+      <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <a href={MAC_DOWNLOAD} className="flex h-11 items-center rounded-[9px] bg-white px-4 text-sm font-semibold text-[#101114] hover:bg-[#f0ecff]">
+          Download for Mac
+        </a>
+        <p className="text-sm text-[#a1a1aa]">Free. Apple silicon, macOS 13 or later</p>
+      </div>
+      <p className="mt-4 max-w-[600px] text-sm leading-relaxed text-[#a1a1aa]">
+        macOS blocks the app the first time, because it isn’t signed with an Apple certificate yet.{" "}
+        <Link href="/help#install-mac" className={`${TEXT_LINK} whitespace-nowrap`}>
+          How to open it
+        </Link>
+      </p>
+
+      <Image
+        src={appPicture}
+        alt="The ReadScript window with a script in it, and above it the Island showing the line being read"
+        unoptimized
+        preload
+        sizes="(min-width: 958px) 926px, 100vw"
+        className="mt-[clamp(32px,5vw,48px)] h-auto w-full rounded-2xl border border-white/15"
+      />
+
+      <section aria-labelledby="ways" className="mt-[clamp(64px,9vw,104px)] grid items-start gap-x-12 gap-y-8 md:grid-cols-[1fr_400px]">
+        <div>
+          <h2 id="ways" className={SECTION_HEADING}>
+            Three ways to read
+          </h2>
+          <Points items={WAYS} className="mt-6" />
+        </div>
+        <Image
+          src={startMenuPicture}
+          alt="The Start menu: Island, Full screen, Glass teleprompter, Follow my voice, and Finish in 0:20"
+          unoptimized
+          className="h-auto w-full rounded-2xl border border-white/15"
+        />
+      </section>
+
+      <section aria-labelledby="hands-free" className="mt-[clamp(56px,8vw,88px)]">
+        <h2 id="hands-free" className={SECTION_HEADING}>
+          Hands free
+        </h2>
+        <Points items={HANDS_FREE} className="mt-6 grid gap-x-12 md:grid-cols-2" />
+      </section>
+
+      <section aria-labelledby="private" className="mt-[clamp(56px,8vw,88px)]">
+        <h2 id="private" className={SECTION_HEADING}>
+          Your scripts stay on your Mac
+        </h2>
+        <p className="mt-4 max-w-[600px] leading-relaxed text-[#b7b8c1]">
+          There is no account and no ReadScript server. Your Mac recognises your voice when it supports your language.
+          Otherwise macOS sends the audio to Apple.{" "}
+          <Link href="/privacy" className={TEXT_LINK}>
+            What leaves your computer
+          </Link>
+        </p>
+      </section>
+    </SitePage>
+  );
+}

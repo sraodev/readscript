@@ -1,0 +1,91 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ReadScriptLogo } from "@/components/ReadScriptLogo";
+import { SOURCE_CODE } from "@/lib/site";
+import { WEB_APP } from "./parts";
+
+const PAGES = [
+  { href: "/features", label: "Features" },
+  { href: "/mac", label: "Mac app" },
+  { href: "/help", label: "Help" },
+];
+
+const COLUMN = "mx-auto w-full max-w-[958px] px-4";
+const PAGE_LINK = "flex h-11 items-center hover:text-white aria-[current=page]:text-white";
+
+interface SiteShellProps {
+  /** The address of the page, so the menu can mark it. */
+  path?: string;
+  children: ReactNode;
+}
+
+/** The menu above and the footer below every page of the website. */
+export function SiteShell({ path, children }: SiteShellProps) {
+  // The home page shows the name and the button at full size, so its menu has only the links.
+  const home = path === "/";
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-[#07070a] font-sans text-white">
+      <header className={`${COLUMN} flex flex-wrap items-center gap-x-8 pt-3 sm:h-16 sm:pt-0 ${home ? "justify-center" : "justify-between"}`}>
+        {!home && (
+          <Link href="/" aria-label="ReadScript home" className="flex h-11 items-center">
+            <ReadScriptLogo compact />
+          </Link>
+        )}
+        <nav
+          aria-label="Main"
+          className={`flex gap-x-7 text-sm text-[#b7b8c1] ${home ? "" : "order-last w-full sm:order-none sm:mr-auto sm:w-auto"}`}
+        >
+          {PAGES.map(({ href, label }) => (
+            <Link key={href} href={href} aria-current={href === path ? "page" : undefined} className={PAGE_LINK}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        {!home && (
+          <Link href={WEB_APP} className="flex h-9 items-center rounded-[9px] bg-white px-3.5 text-sm font-semibold text-[#101114] hover:bg-[#f0ecff]">
+            Open web app
+          </Link>
+        )}
+      </header>
+
+      {children}
+
+      <footer className="border-t border-white/10">
+        <div className={`${COLUMN} flex flex-wrap items-center justify-between gap-x-8 py-5 text-sm text-[#a1a1aa]`}>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-7">
+            {[...PAGES, { href: "/privacy", label: "Privacy" }].map(({ href, label }) => (
+              <Link key={href} href={href} aria-current={href === path ? "page" : undefined} className={PAGE_LINK}>
+                {label}
+              </Link>
+            ))}
+            <a href={SOURCE_CODE} className={PAGE_LINK}>
+              GitHub
+            </a>
+          </nav>
+          <p>© {new Date().getFullYear()} ReadScript. Made in India</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+interface SitePageProps {
+  path?: string;
+  title: string;
+  intro?: ReactNode;
+  children?: ReactNode;
+}
+
+/** Any page except the home page: its title, a line about it, then the content. */
+export function SitePage({ path, title, intro, children }: SitePageProps) {
+  return (
+    <SiteShell path={path}>
+      <main className={`${COLUMN} flex-1 pt-[clamp(36px,6vw,72px)] pb-[clamp(64px,9vw,112px)]`}>
+        <h1 className="text-[clamp(38px,6vw,60px)] leading-[1.05] font-bold tracking-[-0.05em] text-balance">{title}</h1>
+        {intro && <p className="mt-4 max-w-[600px] text-lg leading-relaxed text-pretty text-[#b7b8c1]">{intro}</p>}
+        {children}
+      </main>
+    </SiteShell>
+  );
+}

@@ -7,6 +7,8 @@
 - [Use the web app](./user/web-app.md)
 - [What leaves your computer](./user/privacy.md)
 
+The website shows these guides on its Help and Privacy pages, so a change here appears there the next time the site is published.
+
 ## Working on ReadScript
 
 - [Development](./operations/development.md): run, test and build both apps

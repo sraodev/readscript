@@ -1,5 +1,5 @@
-import { SITE } from "@/lib/site";
-import { MAC_DOWNLOAD, SOURCE_CODE, WEB_APP } from "./parts";
+import { SITE, SOURCE_CODE } from "@/lib/site";
+import { MAC_DOWNLOAD, WEB_APP } from "./parts";
 
 const PUBLISHER = { "@id": new URL("/#publisher", SITE).href };
 const FREE = { "@type": "Offer", price: 0, priceCurrency: "USD" };
@@ -31,7 +31,7 @@ const DATA = {
       "@type": "SoftwareApplication",
       name: "ReadScript for Mac",
       description: "A teleprompter for the Mac that follows your voice and opens from the camera notch.",
-      url: SITE.href,
+      url: new URL("/mac", SITE).href,
       downloadUrl: MAC_DOWNLOAD,
       applicationCategory: "MultimediaApplication",
       operatingSystem: "macOS 13 or later",
