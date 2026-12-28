@@ -6,7 +6,7 @@ import fullPicture from "@/components/landing/mac-full.webp";
 import glassPicture from "@/components/landing/mac-glass.webp";
 import startMenuPicture from "@/components/landing/mac-start-menu.webp";
 import { SitePage } from "@/components/landing/SiteShell";
-import { MAC_DOWNLOAD, MAIN_BUTTON, SECTION_HEADING, TEXT_LINK } from "@/components/landing/parts";
+import { MAC_DOWNLOAD, MAC_INTEL_DOWNLOAD, MAIN_BUTTON, SECTION_HEADING, TEXT_LINK } from "@/components/landing/parts";
 
 // This is the website's page about the Mac app. The app's own first screen is page.mac.tsx, beside it.
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 const WAYS = [
-  { name: "Island", text: "Opens from the camera notch, above your other apps. On a Mac without a notch it sits at the top of the screen." },
+  { name: "Island", text: "Opens from the camera notch, above your other apps, and stays out of your shared screen. On a Mac without a notch it sits at the top of the screen." },
   { name: "Full screen", text: "Fills the display with large lines." },
   { name: "Glass teleprompter", text: "Fills the display with mirrored text, so it reads the right way round in the glass." },
 ];
@@ -25,6 +25,7 @@ const HANDS_FREE = [
   { name: "Follow my voice", text: "Speak and the script moves with you. Stop and it waits. Turn it off and the script scrolls at a steady speed." },
   { name: "Finish in", text: "Choose how long you want to talk, and ReadScript sets the speed." },
   { name: "Keys from any app", text: "⌃⇧Space starts and pauses. ⌃⇧− slows down and ⌃⇧= speeds up. ⌃⇧[ and ⌃⇧] jump between sections." },
+  { name: "Your phone as a remote", text: "Scan a code in Settings, then start, pause and steer the script from your phone." },
   { name: "Clicker or foot pedal", text: "Turn it on in Settings. Next starts and pauses the script, and back goes back." },
 ];
 
@@ -52,7 +53,13 @@ export default function MacPage() {
         <a href={MAC_DOWNLOAD} className={MAIN_BUTTON}>
           Download for Mac
         </a>
-        <p className="text-sm text-[#a1a1aa]">Free. Apple silicon, macOS 13 or later</p>
+        <p className="text-sm text-[#a1a1aa]">
+          Free. Apple silicon, macOS 13 or later.{" "}
+          <a href={MAC_INTEL_DOWNLOAD} className={`${TEXT_LINK} whitespace-nowrap`}>
+            Intel version
+          </a>
+          , not tested on an Intel Mac yet
+        </p>
       </div>
       <p className="mt-4 max-w-[600px] text-sm leading-relaxed text-[#a1a1aa]">
         macOS blocks the app the first time, because it isn’t signed with an Apple certificate yet.{" "}
@@ -79,7 +86,7 @@ export default function MacPage() {
         </div>
         <Image
           src={startMenuPicture}
-          alt="The Start menu: Island, Full screen, Glass teleprompter, Follow my voice, and Finish in 0:20"
+          alt="The Start menu: Island, Full screen, Glass teleprompter, Follow my voice, Record video, and Finish in 0:20"
           unoptimized
           className="h-auto w-full rounded-2xl border border-white/15"
         />
@@ -94,6 +101,16 @@ export default function MacPage() {
           Hands free
         </h2>
         <Points items={HANDS_FREE} className="mt-6 grid gap-x-12 md:grid-cols-2" />
+      </section>
+
+      <section aria-labelledby="video" className="mt-[clamp(56px,8vw,88px)]">
+        <h2 id="video" className={SECTION_HEADING}>
+          Record while you read
+        </h2>
+        <p className="mt-4 max-w-[600px] leading-relaxed text-[#b7b8c1]">
+          Turn on Record video, check yourself in the preview and press the red button. The video ends with the script and
+          is saved in your Movies folder. Your words are in it, but the script is not.
+        </p>
       </section>
 
       <section aria-labelledby="agents" className="mt-[clamp(56px,8vw,88px)]">

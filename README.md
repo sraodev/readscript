@@ -29,6 +29,8 @@ There is a web app that runs in your browser and a full app for the Mac. An Andr
 
 - **It follows your voice.** On a Mac, the script moves as you speak and waits when you stop. In the browser it scrolls at the speed you set.
 - **The Island.** On a Mac, the script opens from the camera notch and stays above your other apps.
+- **Records you.** On a Mac, film yourself while you read. The video goes to your Movies folder.
+- **Your phone is the remote.** Scan a code, then start, pause and steer the script on your Mac.
 - **Claude and other agents.** The Mac app has a built-in MCP server. Ask Claude or Codex for a script and it is in your list. [Set it up](./docs/user/ai-apps.md).
 - **Full screen and glass.** Fill the screen with the script, or mirror it for a teleprompter with glass.
 - **Lines that break where you pause.** Long sentences become short lines that are easy to read aloud.
@@ -39,7 +41,7 @@ There is a web app that runs in your browser and a full app for the Mac. An Andr
 
 | Platform | How to get it | What it needs |
 | --- | --- | --- |
-| Mac | [Download ReadScript.dmg](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg) | Apple silicon, macOS 13 or later |
+| Mac | [Download ReadScript.dmg](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg) | Apple silicon, macOS 13 or later. [Intel version](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript-Intel.dmg), not tested on an Intel Mac yet |
 | Web | [Open the web app](https://readscript.pages.dev/app) | A current browser. Only Chrome has been checked |
 | Android | Planned | |
 

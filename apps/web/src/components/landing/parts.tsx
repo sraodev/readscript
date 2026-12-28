@@ -4,6 +4,7 @@ export const WEB_APP = "/app";
 
 // Always the newest release. The installer is published under the same file name each time.
 export const MAC_DOWNLOAD = "https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg";
+export const MAC_INTEL_DOWNLOAD = "https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript-Intel.dmg";
 
 /** The one white button of a page. */
 export const MAIN_BUTTON = "flex h-11 items-center rounded-full bg-white px-5 text-sm font-semibold whitespace-nowrap text-[#101114] hover:bg-[#e9e9ec]";

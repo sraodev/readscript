@@ -92,7 +92,11 @@ const COMPARED: { does: string; web: boolean; mac: boolean }[] = [
   { does: "Jumps between sections", web: true, mac: true },
   { does: "Changes the typeface and colours", web: true, mac: true },
   { does: "Exports the script as text", web: true, mac: true },
+  { does: "Records you on video while you read", web: false, mac: true },
+  { does: "Stays out of your shared screen", web: false, mac: true },
+  { does: "Keeps scripts in folders, with a search", web: false, mac: true },
   { does: "Keys that work from any app", web: false, mac: true },
+  { does: "Remote control from your phone", web: false, mac: true },
   { does: "Works with a clicker or foot pedal", web: false, mac: true },
   { does: "Works with Claude and other agents, through MCP", web: false, mac: true },
 ];
