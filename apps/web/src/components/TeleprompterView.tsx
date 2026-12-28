@@ -575,7 +575,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
       {/* ───── Timer display ───── */}
       {!preview && (
         <div
-          className={`fixed right-2 top-2 z-20 flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[10px] backdrop-blur-sm transition-all duration-500 sm:right-4 sm:top-3 sm:px-2.5 sm:text-xs ${
+          className={`fixed right-2 top-2 z-20 flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-xs backdrop-blur-sm transition-all duration-500 sm:right-4 sm:top-3 sm:px-2.5 ${
             controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
           } ${theme.timerBg}`}
           style={{
@@ -667,7 +667,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
                 <button
                   key={section.lineIndex}
                   onClick={() => jumpToLine(section.lineIndex)}
-                  className={`rounded-lg px-2 py-1.5 text-left text-[10px] leading-tight transition-all truncate sm:px-2.5 sm:text-[11px] ${
+                  className={`rounded-lg px-2 py-1.5 text-left text-[13px] leading-tight transition-all truncate sm:px-2.5 ${
                     isCurrent
                       ? isLight
                         ? "bg-black/10 text-black font-medium"

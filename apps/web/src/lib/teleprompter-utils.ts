@@ -81,11 +81,11 @@ export function getThemeClasses(isLight: boolean) {
     ctrlDivider: isLight ? "bg-black/10" : "bg-white/[0.08]",
     ctrlActive: isLight ? "bg-black/15 text-black" : "bg-white/15 text-white",
     markerColor: isLight ? "border-black/[0.08]" : "border-white/[0.08]",
-    muted: isLight ? "text-black/20" : "text-white/15",
-    subtle: isLight ? "text-black/40" : "text-white/30",
+    muted: isLight ? "text-black/60" : "text-white/60",
+    subtle: isLight ? "text-black/60" : "text-white/60",
     subtleHover: isLight
-      ? "text-black/40 hover:text-black/70 hover:bg-black/5"
-      : "text-white/35 hover:text-white/70 hover:bg-white/5",
+      ? "text-black/65 hover:text-black hover:bg-black/5"
+      : "text-white/65 hover:text-white hover:bg-white/5",
     panelBg: isLight ? "border-black/10 bg-white/80" : "border-white/[0.06] bg-black/80",
     overlayCard: isLight
       ? "border-black/10 bg-white/90 text-black"

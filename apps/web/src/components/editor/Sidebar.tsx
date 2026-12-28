@@ -41,7 +41,8 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
           </Link>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-white/30 transition-colors hover:bg-white/5 hover:text-white/60 md:hidden"
+            aria-label="Close sidebar"
+            className="rounded-lg p-1.5 text-white/60 transition-colors hover:bg-white/5 hover:text-white md:hidden"
           >
             <X size={16} />
           </button>
@@ -53,9 +54,9 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
         <div className="px-2.5 pt-2.5 pb-1.5">
           <button
             onClick={onNew}
-            className="flex w-full items-center gap-2 rounded-lg border border-dashed border-white/[0.08] px-3 py-2 text-[12px] text-white/40 transition-all hover:border-white/15 hover:bg-white/[0.04] hover:text-white/60"
+            className="flex w-full items-center gap-2 rounded-lg border border-dashed border-white/[0.18] px-3 py-2 text-sm text-[#b7b8c1] transition-all hover:border-white/30 hover:bg-white/[0.04] hover:text-white"
           >
-            <Plus size={13} />
+            <Plus size={15} />
             New script
           </button>
         </div>
@@ -80,17 +81,17 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
                   <div className="flex items-start gap-2.5">
                     <FileText
                       size={14}
-                      className={`mt-0.5 shrink-0 transition-colors duration-150 ${isActive ? "text-white/50" : "text-white/15 group-hover:text-white/30"}`}
+                      className={`mt-0.5 shrink-0 transition-colors duration-150 ${isActive ? "text-white/70" : "text-white/50 group-hover:text-white/70"}`}
                     />
                     <div className="min-w-0 flex-1">
                       <div
-                        className={`truncate text-[13px] font-medium leading-snug transition-colors duration-150 ${
-                          isActive ? "text-white/90" : "text-white/50 group-hover:text-white/75"
+                        className={`truncate text-sm font-medium leading-snug transition-colors duration-150 ${
+                          isActive ? "text-white" : "text-[#b7b8c1] group-hover:text-white"
                         }`}
                       >
                         {s.title || "Untitled"}
                       </div>
-                      <div className={`mt-0.5 truncate text-[11px] transition-colors duration-150 ${isActive ? "text-white/25" : "text-white/15 group-hover:text-white/25"}`}>
+                      <div className="mt-0.5 truncate text-[13px] text-[#a1a1aa]">
                         {timeAgo}
                         {s.content.length > 0 &&
                           ` · ${s.content.trim().split(/\s+/).length} words`}
@@ -102,7 +103,7 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
                       e.stopPropagation();
                       onDelete(s.id);
                     }}
-                    className="absolute right-1.5 top-1.5 hidden h-6 w-6 items-center justify-center rounded-md text-white/30 transition-colors hover:bg-red-500/20 hover:text-red-400 group-hover:flex"
+                    className="absolute right-1.5 top-1.5 hidden h-6 w-6 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-red-500/20 hover:text-red-400 group-hover:flex"
                     title="Delete"
                   >
                     <Trash2 size={12} />
@@ -114,13 +115,13 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
         </div>
 
         {/* Footer */}
-        <div className="border-t border-white/[0.06] px-4 py-2.5">
-          <div className="flex items-center gap-2 text-[10px] text-white/15">
-            <kbd className="rounded border border-white/[0.06] px-1 py-0.5 font-mono text-[9px]">
+        <div className="border-t border-white/[0.06] px-4 py-2.5 pointer-coarse:hidden">
+          <div className="flex items-center gap-2 text-[13px] text-[#a1a1aa]">
+            <kbd className="rounded border border-white/[0.16] px-1 py-0.5 font-mono text-xs">
               Space
             </kbd>
             <span>play</span>
-            <kbd className="rounded border border-white/[0.06] px-1 py-0.5 font-mono text-[9px]">
+            <kbd className="rounded border border-white/[0.16] px-1 py-0.5 font-mono text-xs">
               Esc
             </kbd>
             <span>exit</span>

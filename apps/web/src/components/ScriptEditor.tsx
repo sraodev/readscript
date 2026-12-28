@@ -217,7 +217,7 @@ That's the difference. That's ReadScript.`);
               value={title}
               onChange={(e) => editActiveScript({ title: e.target.value })}
               placeholder="Untitled script"
-              className="mb-4 w-full bg-transparent text-2xl font-extrabold tracking-tight text-white placeholder-white/15 outline-none sm:mb-5 sm:text-3xl md:text-4xl lg:text-5xl"
+              className="mb-4 w-full bg-transparent text-2xl font-extrabold tracking-tight text-white placeholder-[#8e8e98] outline-none sm:mb-5 sm:text-3xl md:text-4xl lg:text-5xl"
             />
 
             {!hasContent && (
@@ -240,7 +240,7 @@ That's the difference. That's ReadScript.`);
               onChange={(e) => editActiveScript({ content: e.target.value })}
               onPaste={handlePaste}
               placeholder={hasContent ? "" : "Begin your script here..."}
-              className="editor-scroll min-h-[45vh] w-full resize-none bg-transparent text-[15px] leading-[1.9] text-white/90 placeholder-white/15 outline-none sm:min-h-[50vh] sm:text-[17px] md:text-[18px] md:leading-[2]"
+              className="editor-scroll min-h-[45vh] w-full resize-none bg-transparent text-[15px] leading-[1.9] text-white/90 placeholder-[#8e8e98] outline-none sm:min-h-[50vh] sm:text-[17px] md:text-[18px] md:leading-[2]"
               autoFocus={hasContent}
             />
           </div>

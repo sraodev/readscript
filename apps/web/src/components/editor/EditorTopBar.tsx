@@ -24,7 +24,7 @@ export function EditorTopBar({ sidebarOpen, hasContent, wordCount, readMins, onT
       <div className="flex items-center gap-2">
         <button
           onClick={onToggleSidebar}
-          className="rounded-lg p-2 text-white/30 transition-colors hover:bg-white/[0.05] hover:text-white/60"
+          className="rounded-lg p-2 text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white"
           title={sidebarOpen ? "Close sidebar" : "Open sidebar"}
         >
           {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
@@ -41,14 +41,14 @@ export function EditorTopBar({ sidebarOpen, hasContent, wordCount, readMins, onT
           <>
             <div className="mx-1.5 h-4 w-px bg-white/[0.06] hidden sm:block" />
             <div className="hidden items-center gap-0.5 sm:flex">
-              <button onClick={onInsertHeading} className="rounded-md p-1.5 text-white/25 transition-colors hover:bg-white/[0.06] hover:text-white/50" title="Insert heading">
-                <Hash size={14} />
+              <button onClick={onInsertHeading} className="rounded-md p-1.5 text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white" title="Insert heading">
+                <Hash size={16} />
               </button>
-              <button onClick={onNumberLines} className="rounded-md p-1.5 text-white/25 transition-colors hover:bg-white/[0.06] hover:text-white/50" title="Number lines">
-                <ListOrdered size={14} />
+              <button onClick={onNumberLines} className="rounded-md p-1.5 text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white" title="Number lines">
+                <ListOrdered size={16} />
               </button>
-              <button onClick={onClearAll} className="rounded-md p-1.5 text-white/25 transition-colors hover:bg-white/[0.06] hover:text-white/50" title="Clear all">
-                <Eraser size={14} />
+              <button onClick={onClearAll} className="rounded-md p-1.5 text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white" title="Clear all">
+                <Eraser size={16} />
               </button>
             </div>
           </>
@@ -59,26 +59,25 @@ export function EditorTopBar({ sidebarOpen, hasContent, wordCount, readMins, onT
       <div className="flex items-center gap-2 sm:gap-3">
         {hasContent && (
           <div className="flex items-center gap-2.5">
-            <span className="hidden items-center gap-1.5 text-[11px] text-white/25 sm:flex">
-              <Type size={11} />
+            <span className="hidden items-center gap-1.5 text-[13px] text-[#a1a1aa] sm:flex">
+              <Type size={13} />
               {wordCount} words
             </span>
-            <span className="hidden text-white/10 sm:inline">&middot;</span>
-            <span className="hidden items-center gap-1.5 text-[11px] text-white/25 sm:flex">
-              <Clock size={11} />~{readMins}m
+            <span className="hidden items-center gap-1.5 text-[13px] text-[#a1a1aa] sm:flex">
+              <Clock size={13} />~{readMins}m
             </span>
-            <button onClick={onExport} className="flex items-center gap-1 rounded-md p-1.5 text-white/25 transition-colors hover:bg-white/[0.06] hover:text-white/50" title="Export as .txt">
-              <Download size={13} />
+            <button onClick={onExport} className="flex items-center gap-1 rounded-md p-1.5 text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white" title="Export as .txt">
+              <Download size={16} />
             </button>
           </div>
         )}
         <button
           onClick={onStart}
           disabled={!hasContent}
-          className="btn-start group flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-[13px] font-semibold text-black disabled:cursor-not-allowed disabled:opacity-20 sm:px-6"
+          className="btn-start group flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50 sm:px-6"
         >
-          <Play size={14} fill="currentColor" className="transition-transform duration-200 group-hover:scale-110 group-active:scale-95" />
-          <span className="hidden sm:inline">Start</span>
+          <Play size={14} fill="currentColor" className="hidden transition-transform duration-200 group-hover:scale-110 group-active:scale-95 sm:block" />
+          Start
         </button>
       </div>
     </div>

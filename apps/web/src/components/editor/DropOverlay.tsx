@@ -8,8 +8,8 @@ export function DropOverlay() {
           <Upload size={32} className="text-white/60" />
         </div>
         <div className="text-center">
-          <p className="text-lg font-semibold text-white/80">Drop to import</p>
-          <p className="mt-1 text-sm text-white/30">PDF, DOCX, TXT, or Markdown</p>
+          <p className="text-lg font-semibold text-white">Drop to import</p>
+          <p className="mt-1 text-sm text-[#b7b8c1]">PDF, DOCX, TXT, or Markdown</p>
         </div>
       </div>
     </div>

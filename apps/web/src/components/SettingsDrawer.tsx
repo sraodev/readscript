@@ -15,13 +15,13 @@ interface SettingsDrawerProps {
 export default function SettingsDrawer({ open, onClose, isLightBg, settings, updateSettings, preview }: SettingsDrawerProps) {
   const { bgColor, textColor, highlightColor, countdown, flipVertical, marginX, lineHeight, fontFamily, fontWeight } = settings;
 
-  const labelClass = isLightBg ? "text-black/50" : "text-white/40";
+  const labelClass = isLightBg ? "text-black/70" : "text-white/70";
   const textClass = isLightBg ? "text-black/80" : "text-white/80";
   const borderClass = isLightBg ? "border-black/10" : "border-white/[0.06]";
   const bgPanel = isLightBg ? "bg-white/90" : "bg-[#0a0a0a]/95";
   const closeBtn = isLightBg
-    ? "text-black/40 hover:text-black/70 hover:bg-black/5"
-    : "text-white/30 hover:text-white/60 hover:bg-white/5";
+    ? "text-black/60 hover:text-black hover:bg-black/5"
+    : "text-white/60 hover:text-white hover:bg-white/5";
 
   if (!open) return null;
 
@@ -58,7 +58,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
             <div className="flex flex-col gap-6">
               {/* Colors */}
               <div className="flex flex-col gap-3">
-                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                <span className={`text-[13px] font-medium ${labelClass}`}>
                   Colors
                 </span>
 
@@ -95,7 +95,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
 
               {/* Typography */}
               <div className="flex flex-col gap-3">
-                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                <span className={`text-[13px] font-medium ${labelClass}`}>
                   Typography
                 </span>
 
@@ -118,7 +118,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
                               : "bg-white/15 text-white"
                             : isLightBg
                               ? "bg-black/5 text-black/50 hover:bg-black/10"
-                              : "bg-white/5 text-white/40 hover:bg-white/10"
+                              : "bg-white/5 text-white/70 hover:bg-white/10"
                         }`}
                       >
                         {label}
@@ -131,7 +131,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
                     <span className={`text-sm ${textClass}`}>Weight</span>
-                    <span className={`text-xs font-mono ${labelClass}`}>{fontWeight}</span>
+                    <span className={`text-[13px] font-mono ${labelClass}`}>{fontWeight}</span>
                   </div>
                   <div className="flex gap-1.5">
                     {([
@@ -143,14 +143,14 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
                       <button
                         key={value}
                         onClick={() => updateSettings({ fontWeight: value })}
-                        className={`flex-1 rounded-lg px-1 py-1.5 text-[11px] transition-colors ${
+                        className={`flex-1 rounded-lg px-1 py-1.5 text-xs transition-colors ${
                           fontWeight === value
                             ? isLightBg
                               ? "bg-black/15 text-black"
                               : "bg-white/15 text-white"
                             : isLightBg
                               ? "bg-black/5 text-black/50 hover:bg-black/10"
-                              : "bg-white/5 text-white/40 hover:bg-white/10"
+                              : "bg-white/5 text-white/70 hover:bg-white/10"
                         }`}
                         style={{ fontWeight: value }}
                       >
@@ -164,7 +164,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
                     <span className={`text-sm ${textClass}`}>Line Height</span>
-                    <span className={`text-xs font-mono ${labelClass}`}>{lineHeight}</span>
+                    <span className={`text-[13px] font-mono ${labelClass}`}>{lineHeight}</span>
                   </div>
                   <input
                     type="range"
@@ -180,14 +180,14 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
 
               {/* Margins */}
               <div className="flex flex-col gap-3">
-                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                <span className={`text-[13px] font-medium ${labelClass}`}>
                   Margins
                 </span>
 
                 <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
                     <span className={`text-sm ${textClass}`}>Horizontal</span>
-                    <span className={`text-xs font-mono ${labelClass}`}>{marginX}%</span>
+                    <span className={`text-[13px] font-mono ${labelClass}`}>{marginX}%</span>
                   </div>
                   <input
                     type="range"
@@ -202,13 +202,16 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
 
               {/* Behavior */}
               <div className="flex flex-col gap-3">
-                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                <span className={`text-[13px] font-medium ${labelClass}`}>
                   Behavior
                 </span>
 
                 <div className="flex items-center justify-between" hidden={preview}>
                   <span className={`text-sm ${textClass}`}>Countdown</span>
                   <button
+                    role="switch"
+                    aria-checked={countdown}
+                    aria-label="Countdown"
                     onClick={() => updateSettings({ countdown: !countdown })}
                     className={`relative h-6 w-11 rounded-full transition-colors ${
                       countdown
@@ -233,6 +236,9 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
                 <div className="flex items-center justify-between">
                   <span className={`text-sm ${textClass}`}>Reverse</span>
                   <button
+                    role="switch"
+                    aria-checked={flipVertical}
+                    aria-label="Reverse"
                     onClick={() => updateSettings({ flipVertical: !flipVertical })}
                     className={`relative h-6 w-11 rounded-full transition-colors ${
                       flipVertical
@@ -255,12 +261,12 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
                 </div>
               </div>
 
-              {/* Keyboard shortcuts */}
-              <div className="flex flex-col gap-3">
-                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+              {/* Keyboard shortcuts, of no use on a touch screen */}
+              <div className="flex flex-col gap-3 pointer-coarse:hidden">
+                <span className={`text-[13px] font-medium ${labelClass}`}>
                   Shortcuts
                 </span>
-                <div className={`flex flex-col gap-1.5 text-xs ${labelClass}`}>
+                <div className={`flex flex-col gap-1.5 text-[13px] ${labelClass}`}>
                   {[
                     ["Space", "Play / Pause"],
                     ["↑ / ↓", "Line up / down"],
@@ -273,7 +279,7 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
                     ...(preview ? [] : [["S", "Sections"], ["Esc", "Exit"]]),
                   ].map(([key, desc]) => (
                     <div key={key} className="flex items-center justify-between">
-                      <kbd className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${borderClass}`}>
+                      <kbd className={`rounded border px-1.5 py-0.5 font-mono text-xs ${borderClass}`}>
                         {key}
                       </kbd>
                       <span>{desc}</span>
