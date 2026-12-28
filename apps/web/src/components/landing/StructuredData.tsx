@@ -30,7 +30,7 @@ const DATA = {
     {
       "@type": "SoftwareApplication",
       name: "ReadScript for Mac",
-      description: "A teleprompter for the Mac that follows your voice and opens from the camera notch.",
+      description: "A teleprompter for the Mac that follows your voice, opens from the camera notch, and has an MCP server for Claude and other agents.",
       url: new URL("/mac", SITE).href,
       downloadUrl: MAC_DOWNLOAD,
       applicationCategory: "MultimediaApplication",

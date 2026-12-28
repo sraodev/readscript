@@ -19,7 +19,7 @@ function Question({ title, children }: { title: string; children: React.ReactNod
 
 export function Questions() {
   return (
-    <section aria-labelledby="questions-title" className={`${HOME_COLUMN} grid items-start gap-x-12 gap-y-10 pb-[clamp(80px,10vw,144px)] md:grid-cols-2`}>
+    <section aria-labelledby="questions-title" className={`${HOME_COLUMN} grid items-start gap-x-12 gap-y-10 pb-[clamp(80px,10vw,144px)] max-sm:pt-20 md:grid-cols-2`}>
       <Headline id="questions-title">Questions</Headline>
       <div className="border-t border-white/10">
         <Question title="How is the Mac app different?">

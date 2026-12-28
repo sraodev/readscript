@@ -10,7 +10,7 @@ import { MAC_DOWNLOAD, SECTION_HEADING, TEXT_LINK } from "@/components/landing/p
 export const metadata: Metadata = {
   title: "Teleprompter for Mac",
   description:
-    "A free teleprompter app for the Mac. It opens your script from the camera notch, follows your voice, and works in full screen or on teleprompter glass.",
+    "A free teleprompter app for the Mac. It opens your script from the camera notch, follows your voice, and works with Claude and other agents through MCP.",
 };
 
 const WAYS = [
@@ -22,7 +22,7 @@ const WAYS = [
 const HANDS_FREE = [
   { name: "Follow my voice", text: "Speak and the script moves with you. Stop and it waits. Turn it off and the script scrolls at a steady speed." },
   { name: "Finish in", text: "Choose how long you want to talk, and ReadScript sets the speed." },
-  { name: "Keys from any app", text: "⌃⇧Space starts and pauses. ⌃⇧− slows down and ⌃⇧= speeds up, even while another app is in front." },
+  { name: "Keys from any app", text: "⌃⇧Space starts and pauses. ⌃⇧− slows down and ⌃⇧= speeds up. ⌃⇧[ and ⌃⇧] jump between sections." },
   { name: "Clicker or foot pedal", text: "Turn it on in Settings. Next starts and pauses the script, and back goes back." },
 ];
 
@@ -88,6 +88,20 @@ export default function MacPage() {
           Hands free
         </h2>
         <Points items={HANDS_FREE} className="mt-6 grid gap-x-12 md:grid-cols-2" />
+      </section>
+
+      <section aria-labelledby="agents" className="mt-[clamp(56px,8vw,88px)]">
+        <h2 id="agents" className={SECTION_HEADING}>
+          Claude and other agents
+        </h2>
+        <p className="mt-4 max-w-[600px] leading-relaxed text-[#b7b8c1]">
+          The app has its own MCP server. Turn it on in Settings, and Claude, Codex or another agent on your Mac can read
+          your scripts, write new ones and put one on the screen. It cannot delete any. What it reads goes to the company
+          that runs it.{" "}
+          <Link href="/help#ai-apps" className={TEXT_LINK}>
+            Connect Claude or Codex
+          </Link>
+        </p>
       </section>
 
       <section aria-labelledby="private" className="mt-[clamp(56px,8vw,88px)]">

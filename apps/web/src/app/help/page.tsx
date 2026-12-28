@@ -6,10 +6,10 @@ import { readGuide } from "@/lib/guides";
 export const metadata: Metadata = {
   title: "Help",
   description:
-    "How to install ReadScript, import a script, read it in the web app or the Mac app, and every keyboard shortcut.",
+    "How to install ReadScript, import a script, read it in the web app or the Mac app, connect Claude, and every keyboard shortcut.",
 };
 
-const GUIDES = ["install", "web-app", "mac-app"].map(readGuide);
+const GUIDES = ["install", "web-app", "mac-app", "ai-apps"].map(readGuide);
 
 export default function HelpPage() {
   return (

@@ -85,15 +85,16 @@ const COMPARED: { does: string; web: boolean; mac: boolean }[] = [
   { does: "Opens beside the camera, above your other apps", web: false, mac: true },
   { does: "Fills the screen", web: true, mac: true },
   { does: "Mirrors the text for teleprompter glass", web: true, mac: true },
-  { does: "Turns the text upside down", web: true, mac: false },
+  { does: "Turns the text upside down", web: true, mac: true },
   { does: "Breaks long lines where you pause", web: true, mac: true },
   { does: "Opens PDF, Word, text, Markdown and Google Docs", web: true, mac: true },
   { does: "Counts you in", web: true, mac: true },
-  { does: "Jumps between sections", web: true, mac: false },
-  { does: "Changes the typeface and colours", web: true, mac: false },
-  { does: "Exports the script as text", web: true, mac: false },
+  { does: "Jumps between sections", web: true, mac: true },
+  { does: "Changes the typeface and colours", web: true, mac: true },
+  { does: "Exports the script as text", web: true, mac: true },
   { does: "Keys that work from any app", web: false, mac: true },
   { does: "Works with a clicker or foot pedal", web: false, mac: true },
+  { does: "Works with Claude and other agents, through MCP", web: false, mac: true },
 ];
 
 function Has({ it }: { it: boolean }) {

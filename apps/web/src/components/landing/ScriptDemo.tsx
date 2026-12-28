@@ -16,6 +16,7 @@ and you can face the camera.
 On a Mac, they follow your voice.
 You stop, and they wait.
 You go on, and so do they.
+Claude can write them there too.
 It is free, with no signup.
 Now tell your own story.`;
 

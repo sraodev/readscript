@@ -33,7 +33,9 @@ export function readGuide(id: string): Guide {
       link({ href, tokens }) {
         // Paths between files only work on GitHub. Links to the site itself should stay on the copy being read.
         const url = new URL(href, `${SOURCE_CODE}/blob/main/${GUIDES}/`);
-        const target = url.origin === SITE.origin ? url.pathname + url.hash : url.href;
+        const otherGuide = href.match(/^\.\/([\w-]+)\.md$/)?.[1];
+        const onThisSite = url.origin === SITE.origin ? url.pathname + url.hash : undefined;
+        const target = otherGuide ? `/help#${otherGuide}` : (onThisSite ?? url.href);
         return `<a href="${target}">${this.parser.parseInline(tokens)}</a>`;
       },
     },

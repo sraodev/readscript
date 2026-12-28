@@ -16,11 +16,15 @@ test("links to this website stay on the copy being read", () => {
   assert.ok(readGuide("web-app").html.includes('href="/app"'));
 });
 
+test("links to another guide stay on the website", () => {
+  assert.ok(readGuide("privacy").html.includes('href="/help#ai-apps"'));
+});
+
 test("links to other files in the project open on GitHub", () => {
   assert.ok(readGuide("privacy").html.includes('href="https://github.com/sraodev/readscript/blob/main/SECURITY.md"'));
 });
 
 test("every section has its own id on the help page", () => {
-  const ids = ["install", "web-app", "mac-app"].map(readGuide).flatMap(({ id, sections }) => [id, ...sections.map((s) => s.id)]);
+  const ids = ["install", "web-app", "mac-app", "ai-apps"].map(readGuide).flatMap(({ id, sections }) => [id, ...sections.map((s) => s.id)]);
   assert.equal(new Set(ids).size, ids.length);
 });
