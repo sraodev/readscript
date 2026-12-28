@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ClaudeAtWork } from "@/components/landing/ClaudeAtWork";
 import appPicture from "@/components/landing/mac-app.webp";
 import fullPicture from "@/components/landing/mac-full.webp";
 import glassPicture from "@/components/landing/mac-glass.webp";
+import recordPicture from "@/components/landing/mac-record.webp";
 import startMenuPicture from "@/components/landing/mac-start-menu.webp";
 import { SitePage } from "@/components/landing/SiteShell";
 import { MAC_DOWNLOAD, MAC_INTEL_DOWNLOAD, MAIN_BUTTON, SECTION_HEADING, TEXT_LINK } from "@/components/landing/parts";
@@ -96,23 +98,6 @@ export default function MacPage() {
         </div>
       </section>
 
-      <section aria-labelledby="hands-free" className="mt-[clamp(56px,8vw,88px)]">
-        <h2 id="hands-free" className={SECTION_HEADING}>
-          Hands free
-        </h2>
-        <Points items={HANDS_FREE} className="mt-6 grid gap-x-12 md:grid-cols-2" />
-      </section>
-
-      <section aria-labelledby="video" className="mt-[clamp(56px,8vw,88px)]">
-        <h2 id="video" className={SECTION_HEADING}>
-          Record while you read
-        </h2>
-        <p className="mt-4 max-w-[600px] leading-relaxed text-[#b7b8c1]">
-          Turn on Record video, check yourself in the preview and press the red button. The video ends with the script and
-          is saved in your Movies folder. Your words are in it, but the script is not.
-        </p>
-      </section>
-
       <section aria-labelledby="agents" className="mt-[clamp(56px,8vw,88px)]">
         <h2 id="agents" className={SECTION_HEADING}>
           Claude and other agents
@@ -125,6 +110,31 @@ export default function MacPage() {
             Connect Claude or Codex
           </Link>
         </p>
+        <div className="mt-8">
+          <ClaudeAtWork />
+        </div>
+      </section>
+
+      <section aria-labelledby="hands-free" className="mt-[clamp(56px,8vw,88px)]">
+        <h2 id="hands-free" className={SECTION_HEADING}>
+          Hands free
+        </h2>
+        <Points items={HANDS_FREE} className="mt-6 grid gap-x-12 md:grid-cols-2" />
+      </section>
+
+      <section aria-labelledby="video" className="mt-[clamp(56px,8vw,88px)] grid items-start gap-x-12 gap-y-8 md:grid-cols-[1fr_400px]">
+        <div>
+          <h2 id="video" className={SECTION_HEADING}>
+            Record while you read
+          </h2>
+          <p className="mt-4 max-w-[600px] leading-relaxed text-[#b7b8c1]">
+            Turn on Record video, check yourself in the preview and press the red button. The video ends with the script and
+            is saved in your Movies folder. Your words are in it, but the script is not.
+          </p>
+        </div>
+        <div className="flex aspect-2/1 justify-center rounded-2xl border border-white/15 bg-linear-to-b from-[#26262c] to-[#0d0d10]">
+          <Image src={recordPicture} alt="The Island with the script, and a red dot while the video records" unoptimized className="h-auto w-[92%] self-start" />
+        </div>
       </section>
 
       <section aria-labelledby="private" className="mt-[clamp(56px,8vw,88px)]">

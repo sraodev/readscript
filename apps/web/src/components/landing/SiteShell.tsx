@@ -21,8 +21,8 @@ interface SiteShellProps {
 
 /** The menu above and the footer below every page of the website. */
 export function SiteShell({ path, children }: SiteShellProps) {
-  // On the home page the menu stays in view, and only has links: the reader below it has the buttons.
-  // Where the links would not fit beside the logo, only the footer has them.
+  // On the home page the menu stays in view. A phone has no room for the button beside the links,
+  // and where the links would not fit beside the logo either, only the footer has them.
   const home = path === "/";
 
   return (
@@ -34,7 +34,7 @@ export function SiteShell({ path, children }: SiteShellProps) {
           </Link>
           <nav
             aria-label="Main"
-            className={`flex text-sm text-[#b7b8c1] ${home ? "gap-x-4 whitespace-nowrap max-[359px]:hidden sm:gap-x-7" : "order-last w-full gap-x-7 sm:order-none sm:mr-auto sm:w-auto"}`}
+            className={`flex text-sm text-[#b7b8c1] ${home ? "gap-x-4 whitespace-nowrap max-[359px]:hidden sm:ml-auto sm:gap-x-7" : "order-last w-full gap-x-7 sm:order-none sm:mr-auto sm:w-auto"}`}
           >
             {PAGES.map(({ href, label }) => (
               <Link key={href} href={href} aria-current={href === path ? "page" : undefined} className={PAGE_LINK}>
@@ -42,11 +42,9 @@ export function SiteShell({ path, children }: SiteShellProps) {
               </Link>
             ))}
           </nav>
-          {!home && (
-            <Link href={WEB_APP} className="glass-button h-9 px-4 text-sm font-medium">
-              Open web app
-            </Link>
-          )}
+          <Link href={WEB_APP} className={`glass-button h-9 px-4 text-sm font-medium ${home ? "max-sm:hidden sm:ml-3" : ""}`}>
+            Open web app
+          </Link>
         </div>
       </header>
 

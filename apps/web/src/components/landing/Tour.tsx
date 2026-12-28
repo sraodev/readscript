@@ -1,19 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import claudePicture from "./mac-claude.webp";
+import { ClaudeAtWork } from "./ClaudeAtWork";
 import deskPicture from "./mac-desk.webp";
+import foldersPicture from "./mac-folders.webp";
 import menuPicture from "./mac-menu.webp";
-import { Headline, HOME_COLUMN, PILL, TEXT_LINK } from "./parts";
+import recordPicture from "./mac-record.webp";
+import { at, Headline, HOME_COLUMN, PILL, TEXT_LINK, WEB_APP } from "./parts";
+import phonePicture from "./phone-remote.webp";
 import countdownPicture from "./step-countdown.webp";
 import openPicture from "./step-open.webp";
 import readPicture from "./step-read.webp";
 import settingsPicture from "./step-settings.webp";
 
 const SECTION = `${HOME_COLUMN} py-[clamp(80px,10vw,144px)]`;
-
-/** Where an item sits in its group, from 0 to 1, so the group can light up in order. */
-const at = (index: number, count: number) => ({ "--at": index / count }) as CSSProperties;
 
 /** What a script can come from. The tiles lie as if they were dropped there. */
 const SOURCES = [
@@ -76,6 +76,31 @@ const LISTENS = [
   "Your words sit beside the camera, above your other apps.",
 ].map((sentence) => sentence.split(" "));
 
+const MORE = [
+  {
+    name: "Record while you read",
+    text: "The video ends with the script and is saved in your Movies folder.",
+    picture: recordPicture,
+    alt: "The Island with the script, and a red dot while the video records",
+    place: "w-[92%]",
+    frame: "max-md:aspect-2/1",
+  },
+  {
+    name: "Your phone is the remote",
+    text: "Scan a code, then start, pause and change the speed over your own Wi-Fi.",
+    picture: phonePicture,
+    alt: "The remote on a phone: Pause, Slower, Faster, Previous section, Next section and Back one line",
+    place: "mt-[7%] w-[54%] rounded-[24px] border border-white/20",
+  },
+  {
+    name: "Folders and search",
+    text: "Keep scripts together, and find one by any word in it.",
+    picture: foldersPicture,
+    alt: "The list of scripts, with a search and two folders called Bakery and Podcast",
+    place: "w-full",
+  },
+];
+
 const STEPS = [
   { name: "Open your script", text: "Write it here, paste it, or drop in a file.", picture: openPicture, alt: "The editor with a short script called The last train", tilt: "-rotate-2" },
   { name: "Set it up", text: "Choose the text size, the speed and the colours.", picture: settingsPicture, alt: "The settings beside the script: colours, typeface, weight, line height and margins", tilt: "rotate-1" },
@@ -114,7 +139,7 @@ function Listens() {
   );
 }
 
-/** A real request to Claude, and the script it left in the app. */
+/** Claude and other agents, inside the part about the Mac. */
 function Agents() {
   return (
     <section aria-labelledby="agents-title" className={`${SECTION} pt-0`}>
@@ -127,26 +152,29 @@ function Agents() {
           Connect Claude or Codex
         </Link>
       </div>
-      <div className="relative lg:pb-[8%]">
-        <div className="scroll-arrive glass rounded-[clamp(18px,2vw,28px)] p-1.5 sm:p-2 lg:ml-auto lg:w-[74%]">
-          <Image
-            src={claudePicture}
-            alt="The ReadScript window with a new script in the list, Maya's Birthday Toast, written by Claude"
-            unoptimized
-            className="h-auto w-full rounded-[clamp(12px,1.5vw,20px)]"
-          />
-        </div>
-        <div className="scroll-words glass relative mx-auto -mt-10 flex max-w-[460px] flex-col gap-5 rounded-[clamp(20px,2vw,28px)] p-5 text-[17px] leading-relaxed sm:p-7 lg:absolute lg:bottom-0 lg:left-0 lg:mt-0 lg:w-[40%]">
-          <p style={at(0, 4)} className="ml-8 self-end rounded-[18px] bg-white/10 px-4 py-2.5">
-            Write a 30-second toast for Maya’s birthday and put it in ReadScript.
-          </p>
-          <div style={at(1, 4)}>
-            <p className="text-sm text-[#a1a1aa]">Claude used</p>
-            <p className="mt-1 font-mono text-[15px] text-[#c4b5fd]">create_script</p>
-          </div>
-          <p style={at(2, 4)}>The toast is saved in ReadScript as “Maya’s Birthday Toast”.</p>
-        </div>
-      </div>
+      <ClaudeAtWork moving />
+    </section>
+  );
+}
+
+/** The rest of what the Mac app adds, each with a picture of the app. */
+function More() {
+  return (
+    <section aria-labelledby="more-title" className={`${SECTION} pt-0`}>
+      <Headline id="more-title">More on your Mac</Headline>
+      <ul className="mt-[clamp(32px,4.5vw,64px)] grid gap-x-8 gap-y-12 md:grid-cols-3">
+        {MORE.map(({ name, text, picture, alt, place, frame = "" }) => (
+          <li key={name} className="scroll-arrive">
+            <div className="glass rounded-[clamp(18px,2vw,28px)] p-1.5 sm:p-2">
+              <div className={`flex aspect-4/3 justify-center overflow-hidden rounded-[clamp(12px,1.5vw,20px)] bg-linear-to-b from-[#2a2a31] to-[#0d0d10] ${frame}`}>
+                <Image src={picture} alt={alt} unoptimized className={`h-auto self-start ${place}`} />
+              </div>
+            </div>
+            <h3 className="mt-6 text-xl font-medium">{name}</h3>
+            <p className="mt-2 max-w-[380px] text-lg leading-relaxed text-pretty text-[#b7b8c1]">{text}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -176,6 +204,10 @@ export function Tour() {
       <section aria-labelledby="features-title" className={SECTION}>
         <Headline id="features-title">What it does with your script</Headline>
         <p className="scroll-arrive mt-4 text-lg text-pretty text-[#b7b8c1]">All of this runs in your browser. There is nothing to install.</p>
+        {/* From sm up the menu has this button all the way down the page. */}
+        <Link href={WEB_APP} className={`${PILL} mt-6 sm:hidden`}>
+          Open web app
+        </Link>
         <dl className="mt-[clamp(40px,6vw,80px)] border-b border-white/10">
           {FEATURES.map(({ name, text }) => (
             <div key={text} className="scroll-light grid items-baseline gap-x-12 gap-y-3 border-t border-white/10 py-[clamp(24px,3vw,44px)] md:grid-cols-2">
@@ -217,6 +249,7 @@ export function Tour() {
           </p>
         </section>
         <Agents />
+        <More />
       </div>
 
       <section aria-labelledby="steps-title" className={SECTION}>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import recordPicture from "@/components/landing/mac-record.webp";
 import { SitePage } from "@/components/landing/SiteShell";
 import { SECTION_HEADING, TEXT_LINK, WEB_APP } from "@/components/landing/parts";
 
@@ -13,6 +15,21 @@ export const metadata: Metadata = {
 const PANEL = "flex h-[232px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black px-5 text-center";
 
 const FEATURES = [
+  {
+    name: "Claude writes it into the app",
+    text: "In the Mac app, Claude, Codex or another agent can put a script in your list, through MCP.",
+    picture: (
+      <div role="img" aria-label="A request to Claude for a birthday toast, and its answer that the script is saved in ReadScript" className={`${PANEL} gap-4`}>
+        <p className="ml-auto max-w-[300px] rounded-[18px] bg-white/10 px-4 py-2.5 text-left leading-relaxed">
+          Write a 30-second toast for Maya’s birthday and put it in ReadScript.
+        </p>
+        <p className="mr-auto max-w-[300px] text-left leading-relaxed text-[#b7b8c1]">
+          <span className="block font-mono text-sm text-[#c4b5fd]">create_script</span>
+          The toast is saved in ReadScript as “Maya’s Birthday Toast”.
+        </p>
+      </div>
+    ),
+  },
   {
     name: "Breaks lines where you pause",
     text: "Long lines end at sentences and clauses, where you would take a breath.",
@@ -76,11 +93,21 @@ const FEATURES = [
       </ul>
     ),
   },
+  {
+    name: "Records you while you read",
+    text: "In the Mac app, the video ends with the script and is saved in your Movies folder.",
+    picture: (
+      <div className={`${PANEL} justify-start bg-linear-to-b from-[#26262c] to-[#0d0d10] px-0`}>
+        <Image src={recordPicture} alt="The Island with the script, and a red dot while the video records" unoptimized className="h-auto w-[92%]" />
+      </div>
+    ),
+  },
 ];
 
 const COMPARED: { does: string; web: boolean; mac: boolean }[] = [
   { does: "Scrolls at a speed you set", web: true, mac: true },
   { does: "Follows your voice", web: false, mac: true },
+  { does: "Works with Claude and other agents, through MCP", web: false, mac: true },
   { does: "Sets the speed from how long you want to talk", web: false, mac: true },
   { does: "Opens beside the camera, above your other apps", web: false, mac: true },
   { does: "Fills the screen", web: true, mac: true },
@@ -98,7 +125,6 @@ const COMPARED: { does: string; web: boolean; mac: boolean }[] = [
   { does: "Keys that work from any app", web: false, mac: true },
   { does: "Remote control from your phone", web: false, mac: true },
   { does: "Works with a clicker or foot pedal", web: false, mac: true },
-  { does: "Works with Claude and other agents, through MCP", web: false, mac: true },
 ];
 
 function Has({ it }: { it: boolean }) {
