@@ -179,7 +179,7 @@ struct McpServer {
     private static let tools: [[String: Any]] = [
         tool(
             "list_scripts", "List scripts",
-            "Lists the scripts saved in ReadScript, with the id, title, number of words and last change of each.",
+            "Lists the scripts saved in ReadScript, with the id, title, folder, number of words and last change of each.",
             hints: ["readOnlyHint": true]
         ),
         tool(
@@ -196,17 +196,19 @@ struct McpServer {
             [
                 "title": ["type": "string"],
                 "content": ["type": "string", "description": "The words to read aloud, as plain text"],
+                "folder": ["type": "string", "description": "Optional. A folder from list_scripts, or a new one"],
             ],
             required: ["title", "content"], hints: ["destructiveHint": false]
         ),
         tool(
             "update_script", "Update a script",
-            "Replaces the title or the whole text of a script. Call read_script first and pass on its version, so newer changes are not lost.",
+            "Replaces the title, the whole text or the folder of a script. Call read_script first and pass on its version, so newer changes are not lost.",
             [
                 "id": id,
                 "version": ["type": "integer", "description": "The version from read_script"],
                 "title": ["type": "string"],
                 "content": ["type": "string", "description": "The complete new text"],
+                "folder": ["type": "string", "description": "The folder to move it to. Empty takes it out of its folder"],
             ],
             required: ["id", "version"], hints: ["destructiveHint": true]
         ),

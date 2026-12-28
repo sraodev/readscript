@@ -12,6 +12,9 @@ const DEFAULTS = {
   background: '#000000',
   upsideDown: false,
   aiApps: false, // AI apps may read, write and start scripts
+  record: false, // film the speaker while the script is read
+  hideIsland: true, // leave the Island out of screen sharing, recordings and screenshots
+  remote: false, // a phone on the same network may start, pause and steer the script
 };
 
 /** Settings shared by every window, kept in one JSON file. */

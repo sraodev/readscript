@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronDown, Plus } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { importDocument, importGoogleDoc, type ImportResult } from "@/lib/document-importer";
+import { folderName, folderNames, groupScripts } from "@/lib/mac/script-list";
 import { answerScriptTool } from "@/lib/mac/script-tools";
 import { scriptWords } from "@/lib/teleprompter-utils";
 import { useAppStore, type Script } from "@/store";
@@ -19,11 +20,16 @@ export function ScriptWindow() {
   const active = scripts.find((script) => script.id === activeScriptId) ?? null;
   const wordCount = useMemo(() => scriptWords(active?.content ?? "").length, [active?.content]);
 
+  const [search, setSearch] = useState("");
+  const groups = useMemo(() => groupScripts(scripts, search), [scripts, search]);
+  const folders = useMemo(() => folderNames(scripts), [scripts]);
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [askingForLink, setAskingForLink] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const startRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // There is always a script to type into.
@@ -37,6 +43,7 @@ export function ScriptWindow() {
     const blank = scripts.find(isBlank);
     if (blank) setActiveScript(blank.id);
     else addScript("", "");
+    setSearch("");
     titleRef.current?.focus();
   }, [scripts, addScript, setActiveScript]);
 
@@ -56,7 +63,12 @@ export function ScriptWindow() {
 
   // From the File menu and a script's right-click menu.
   useEffect(() => {
-    const commands = { new: newScript, delete: deleteActive, export: exportActive };
+    const commands = {
+      new: newScript,
+      delete: deleteActive,
+      export: exportActive,
+      find: () => searchRef.current?.focus(),
+    };
     return window.readscript.scripts.onCommand((command) => commands[command]());
   }, [newScript, deleteActive, exportActive]);
 
@@ -124,26 +136,47 @@ export function ScriptWindow() {
             <Plus aria-hidden size={16} strokeWidth={2.25} />
           </button>
         </div>
+        {scripts.length > 1 && (
+          <input
+            ref={searchRef}
+            type="search"
+            aria-label="Search scripts"
+            placeholder="Search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSearch("");
+              if (event.key === "Enter" && groups.length > 0) setActiveScript(groups[0].scripts[0].id);
+            }}
+            className="mb-3 h-9 flex-none rounded-lg bg-white/[0.05] px-3 text-[14px] text-[#F4F4F6] outline-none placeholder:text-[#9C9CA5] focus:bg-white/[0.08] [&::-webkit-search-cancel-button]:grayscale"
+          />
+        )}
         <div className="flex min-h-0 flex-col gap-0.5 overflow-y-auto pb-3">
-          {scripts.map((script) => (
-            <button
-              key={script.id}
-              type="button"
-              aria-current={script.id === activeScriptId}
-              onClick={() => setActiveScript(script.id)}
-              onContextMenu={() => {
-                setActiveScript(script.id);
-                window.readscript.scripts.showMenu();
-              }}
-              className={`h-9 flex-none truncate rounded-lg px-3 text-left text-[14px] ${
-                script.id === activeScriptId
-                  ? "bg-white/[0.08] font-medium text-[#F4F4F6]"
-                  : "text-[#9C9CA5] hover:text-[#F4F4F6]"
-              }`}
-            >
-              {script.title || "Untitled"}
-            </button>
+          {groups.map(({ folder, scripts: inFolder }) => (
+            <Fragment key={folder ?? ""}>
+              {folder && <h2 className="mt-4 flex-none truncate px-3 pb-1 text-[13px] text-[#85858E]">{folder}</h2>}
+              {inFolder.map((script) => (
+                <button
+                  key={script.id}
+                  type="button"
+                  aria-current={script.id === activeScriptId}
+                  onClick={() => setActiveScript(script.id)}
+                  onContextMenu={() => {
+                    setActiveScript(script.id);
+                    window.readscript.scripts.showMenu();
+                  }}
+                  className={`h-9 flex-none truncate rounded-lg px-3 text-left text-[14px] ${
+                    script.id === activeScriptId
+                      ? "bg-white/[0.08] font-medium text-[#F4F4F6]"
+                      : "text-[#9C9CA5] hover:text-[#F4F4F6]"
+                  }`}
+                >
+                  {script.title || "Untitled"}
+                </button>
+              ))}
+            </Fragment>
           ))}
+          {groups.length === 0 && search && <p className="px-3 py-2 text-[14px] text-[#9C9CA5]">No script has these words.</p>}
         </div>
       </nav>
 
@@ -189,6 +222,29 @@ export function ScriptWindow() {
                 onChange={(event) => updateScript(active.id, { title: event.target.value })}
                 className="w-full bg-transparent text-[32px] leading-[1.2] font-semibold tracking-[-0.015em] text-[#F4F4F6] outline-none placeholder:text-[#9C9CA5]"
               />
+              {(active.title || active.content) && (
+                <input
+                  key={active.folder ?? ""}
+                  aria-label="Folder"
+                  list="folders"
+                  placeholder="Add to a folder"
+                  defaultValue={active.folder}
+                  // Saved when done, so the list does not jump to a new folder with every letter.
+                  onBlur={(event) => {
+                    const folder = folderName(event.target.value);
+                    if (folder !== active.folder) updateScript(active.id, { folder });
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") event.currentTarget.blur();
+                  }}
+                  className="mt-2 w-full bg-transparent text-[14px] text-[#9C9CA5] outline-none placeholder:text-[#85858E] focus:text-[#F4F4F6]"
+                />
+              )}
+              <datalist id="folders">
+                {folders.map((folder) => (
+                  <option key={folder} value={folder} />
+                ))}
+              </datalist>
               <textarea
                 aria-label="Script"
                 value={active.content}

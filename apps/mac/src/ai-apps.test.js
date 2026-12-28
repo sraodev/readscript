@@ -8,7 +8,7 @@ const readline = require('node:readline');
 const { after, before, test } = require('node:test');
 const { serveScripts, setupFor } = require('./ai-apps');
 
-const HELPER = path.join(__dirname, '../build/ReadScriptHelper');
+const HELPER = path.join(__dirname, '../build', process.arch, 'ReadScriptHelper');
 const MODERN = {
   'io.modelcontextprotocol/protocolVersion': '2026-07-28',
   'io.modelcontextprotocol/clientCapabilities': {},

@@ -43,6 +43,16 @@ contextBridge.exposeInMainWorld('readscript', {
     setHover: (inside) => ipcRenderer.send('session:hover', inside),
     onCommand: on('session:command'),
   },
+  remote: {
+    link: () => ipcRenderer.invoke('remote:link'),
+    copyLink: () => ipcRenderer.send('remote:copy-link'),
+  },
+  recording: {
+    start: (title) => ipcRenderer.invoke('recording:start', title),
+    write: (video) => ipcRenderer.invoke('recording:write', video),
+    finish: () => ipcRenderer.send('recording:finish'),
+    onStop: on('recording:stop'),
+  },
   voice: {
     start: () => ipcRenderer.send('voice:start'),
     stop: () => ipcRenderer.send('voice:stop'),

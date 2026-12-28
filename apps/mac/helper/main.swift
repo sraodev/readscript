@@ -1,11 +1,13 @@
 import AppKit
 import AVFoundation
+import CoreImage
 import Speech
 
 // The Electron app starts this tool and reads one JSON object per line from its output.
 //   ReadScriptHelper screens            the camera notch of each display
 //   ReadScriptHelper permissions        asks to use the microphone and speech recognition, if not asked before
 //   ReadScriptHelper listen             the words heard on the microphone, until stdin closes
+//   ReadScriptHelper qr                 a QR code of the text on stdin, as a PNG
 // AI apps start it too:
 //   ReadScriptHelper mcp [socket]       see McpServer.swift
 
@@ -30,6 +32,15 @@ func printScreens() {
         return entry
     }
     emit(["type": "screens", "screens": screens])
+}
+
+func printQrCode(_ text: Data) {
+    guard let filter = CIFilter(name: "CIQRCodeGenerator") else { exit(1) }
+    filter.setValue(text, forKey: "inputMessage")
+    guard let code = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 12, y: 12)),
+          let picture = CIContext().createCGImage(code, from: code.extent),
+          let png = NSBitmapImageRep(cgImage: picture).representation(using: .png, properties: [:]) else { exit(1) }
+    emit(["type": "qr", "png": png.base64EncodedString()])
 }
 
 final class Listener {
@@ -140,11 +151,13 @@ case "listen":
         }
     }
     RunLoop.main.run()
+case "qr":
+    printQrCode(FileHandle.standardInput.readDataToEndOfFile())
 case "mcp":
     // Where Electron keeps the app's data. Tests give their own place.
     let data = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support/ReadScript")
     McpServer(socketPath: arguments.dropFirst().first ?? data.appending(path: "scripts.sock").path).run()
 default:
-    FileHandle.standardError.write(Data("usage: ReadScriptHelper screens | permissions | listen | mcp\n".utf8))
+    FileHandle.standardError.write(Data("usage: ReadScriptHelper screens | permissions | listen | qr | mcp\n".utf8))
     exit(64)
 }

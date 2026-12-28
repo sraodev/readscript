@@ -15,7 +15,7 @@ This needs access to the project's Cloudflare account.
 
 1. Set the new version in `apps/mac/package.json` and `apps/mac/package-lock.json` with `npm version <version> --no-git-tag-version`, and merge it to `main`.
 2. Tag that commit and push the tag, for example `git tag v0.2.0 && git push origin v0.2.0`.
-3. The release workflow checks the tag, builds `ReadScript.dmg` and creates a **draft** release with its checksum.
+3. The release workflow checks the tag, builds `ReadScript.dmg` and `ReadScript-Intel.dmg`, and creates a **draft** release with their checksums.
 4. Download the draft's installer, open it on a Mac and read a script with it.
 5. Publish the draft.
 

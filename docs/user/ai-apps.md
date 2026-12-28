@@ -19,9 +19,9 @@ ReadScript does not have to be open. The AI app opens it in the background when 
 
 | Tool | What it does |
 | --- | --- |
-| `list_scripts` | Lists your scripts |
+| `list_scripts` | Lists your scripts and their folders |
 | `read_script` | Reads one script |
-| `create_script` | Saves a new script. The one you are writing stays open |
+| `create_script` | Saves a new script, in a folder if you ask for one. The one you are writing stays open |
 | `update_script` | Changes a script. It is refused if you edited the script in the meantime |
 | `start_script` | Puts a script on your screen, unless one is already up |
 

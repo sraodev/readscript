@@ -4,11 +4,15 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useSettings } from "@/lib/mac/settings";
 import { usePrompter } from "@/lib/mac/use-prompter";
+import { useRecorder } from "@/lib/mac/use-recorder";
 import { formatTime } from "@/lib/teleprompter-utils";
+import { CameraPreview, RecordingDot } from "./Camera";
 import { PauseIcon, PlayIcon } from "./icons";
 import { PrompterLines, type Row } from "./PrompterLines";
 
 const READY_WIDTH = 300;
+const PREVIEW_HEIGHT = 153;
+const PROBLEM_HEIGHT = 62;
 const COUNTDOWN_WIDTH = 185;
 const READING_WIDTH = 520;
 const SIDE_PADDING = 28;
@@ -39,10 +43,12 @@ export function IslandView() {
     fontSize: 26 * textScale,
     fontWeight: 500,
   });
+  const { camera, waiting, recording, problem } = useRecorder(prompter?.title ?? "", prompter?.phase);
   const [hover, setHover] = useState(false);
 
   if (!prompter) return null;
   const { phase, actions } = prompter;
+  const notice = problem ?? prompter.notice;
 
   const pointerOver = (inside: boolean) => {
     setHover(inside);
@@ -63,7 +69,7 @@ export function IslandView() {
   let height = band + (notch ? 6 : 16) + textHeight + (controls ? 68 : 18);
   if (phase === "ready") {
     width = READY_WIDTH;
-    height = band + 56;
+    height = band + 56 + (camera || waiting ? PREVIEW_HEIGHT + 8 : 0) + (problem ? PROBLEM_HEIGHT : 0);
   } else if (phase === "countdown") {
     width = notch?.width ?? COUNTDOWN_WIDTH;
     height = band + 72;
@@ -105,11 +111,19 @@ export function IslandView() {
           {/* Beside the camera. The middle of this strip is behind the notch itself. */}
           {notch && (
             <div className="flex items-center justify-between pr-2.5 pl-5" style={{ height: band }}>
-              {hover && inProgress && timeLeft}
+              <span className="flex items-center gap-2.5">
+                {recording && <RecordingDot />}
+                {hover && inProgress && timeLeft}
+              </span>
               {hover && phase !== "countdown" && <span className="ml-auto">{closeButton}</span>}
             </div>
           )}
 
+          {!notch && recording && <RecordingDot className="absolute top-4 left-4" />}
+
+          {phase === "ready" && (camera || waiting) && (
+            <CameraPreview camera={camera} className="mx-auto mt-3 -mb-1 block h-[153px] w-[272px] rounded-2xl" />
+          )}
           {phase === "ready" && (
             <div
               className="mac-fade relative left-1/2 flex -translate-x-1/2 items-center justify-between gap-3 pr-3.5 pl-5"
@@ -120,14 +134,22 @@ export function IslandView() {
                 {!notch && hover && closeButton}
                 <button
                   type="button"
-                  aria-label="Start"
+                  aria-label={camera ? "Start and record" : "Start"}
                   onClick={actions.toggle}
-                  className="flex size-9 items-center justify-center rounded-full bg-white text-black"
+                  className={`flex size-9 items-center justify-center rounded-full ${
+                    camera ? "bg-[#FF3B30] text-white" : "bg-white text-black"
+                  }`}
                 >
                   <PlayIcon size={16} />
                 </button>
               </span>
             </div>
+          )}
+
+          {phase === "ready" && problem && (
+            <p role="status" className="mx-auto w-[260px] pt-1.5 text-[12px] leading-[15px] text-[#B4B4BC]">
+              {problem}
+            </p>
           )}
 
           {phase === "countdown" && (
@@ -151,15 +173,15 @@ export function IslandView() {
                   line={prompter.line}
                   spoken={prompter.spoken}
                   spokenColor={DIM}
-                  rows={prompter.notice ? rows.slice(0, 1) : rows}
+                  rows={notice ? rows.slice(0, 1) : rows}
                 />
-                {prompter.notice && (
+                {notice && (
                   <p
                     role="status"
                     className="absolute inset-x-0 text-center text-[12px] leading-[15px] text-[#B4B4BC]"
                     style={{ top: rows[0].lineHeight + 2 }}
                   >
-                    {prompter.notice}
+                    {notice}
                   </p>
                 )}
               </div>

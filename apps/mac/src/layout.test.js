@@ -9,7 +9,7 @@ const notch = { width: 185, height: 32 };
 test('the Island is centred at the very top of the display with a notch', () => {
   const placed = placeIsland([laptop], 1, [{ id: 1, notch }]);
   assert.deepEqual(placed.notch, notch);
-  assert.deepEqual(placed.bounds, { x: 476, y: 0, width: 560, height: 260 });
+  assert.deepEqual(placed.bounds, { x: 476, y: 0, width: 560, height: 340 });
 });
 
 test('the Island stays on the notch display when another display is the main one', () => {
@@ -21,7 +21,7 @@ test('the Island stays on the notch display when another display is the main one
 test('without a notch the bar floats below the menu bar of the main display', () => {
   const placed = placeIsland([laptop, monitor], 2, [{ id: 1 }, { id: 2 }]);
   assert.equal(placed.notch, null);
-  assert.deepEqual(placed.bounds, { x: 1512 + 680, y: 25 + 17, width: 560, height: 260 });
+  assert.deepEqual(placed.bounds, { x: 1512 + 680, y: 25 + 17, width: 560, height: 340 });
 });
 
 test('the bar is still placed when the notch size could not be read', () => {

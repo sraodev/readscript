@@ -54,4 +54,4 @@ jobs:
       - name: Build the installer
         run: npm run dist --prefix apps/mac
       - name: The installer has the name the website links to
-        run: test -s apps/mac/dist/ReadScript.dmg
+        run: test -s apps/mac/dist/ReadScript.dmg && test -s apps/mac/dist/ReadScript-Intel.dmg

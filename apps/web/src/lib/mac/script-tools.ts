@@ -1,5 +1,6 @@
 import type { useAppStore } from "@/store";
 import { scriptWords } from "../teleprompter-utils.ts";
+import { folderName } from "./script-list.ts";
 import type { ScriptReply, ScriptRequest } from "./bridge";
 
 type Store = ReturnType<typeof useAppStore.getState>;
@@ -20,9 +21,10 @@ function run(store: Store, { tool, input }: ScriptRequest): unknown {
   if (tool === "list_scripts") {
     return scripts
       .filter(({ title, content }) => title || content)
-      .map(({ id, title, content, updatedAt }) => ({
+      .map(({ id, title, content, folder, updatedAt }) => ({
         id,
         title: title || "Untitled",
+        folder,
         words: scriptWords(content).length,
         changed: new Date(updatedAt).toISOString(),
       }));
@@ -32,7 +34,9 @@ function run(store: Store, { tool, input }: ScriptRequest): unknown {
     const title = text(input, "title");
     const content = text(input, "content");
     const open = scripts.find((script) => script.id === activeScriptId);
+    const folder = input.folder === undefined ? undefined : folderName(text(input, "folder"));
     const id = addScript(title, content);
+    if (folder) updateScript(id, { folder });
     // Someone may be typing, so the script they have open stays open. An empty one makes way.
     if (open?.title || open?.content) setActiveScript(open.id);
     else if (open) deleteScript(open.id);
@@ -54,8 +58,9 @@ function run(store: Store, { tool, input }: ScriptRequest): unknown {
     const updates = {
       ...(input.title !== undefined && { title: text(input, "title") }),
       ...(input.content !== undefined && { content: text(input, "content") }),
+      ...(input.folder !== undefined && { folder: folderName(text(input, "folder")) }),
     };
-    if (Object.keys(updates).length === 0) throw new Refusal("Give a new title or content.");
+    if (Object.keys(updates).length === 0) throw new Refusal("Give a new title, content or folder.");
     updateScript(id, updates);
     return { id };
   }

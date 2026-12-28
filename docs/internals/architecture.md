@@ -51,4 +51,4 @@ The tools are described in `McpServer.swift` and carried out in `script-tools.ts
 ## Things to keep in step
 
 - The PDF worker must be the same version as `pdfjs-dist`. `scripts/copy-pdf-worker.mjs` copies it before each build.
-- The Mac installer must be called `ReadScript.dmg`. The website links to that name.
+- The Mac installers must be called `ReadScript.dmg` and `ReadScript-Intel.dmg`. The website links to those names.

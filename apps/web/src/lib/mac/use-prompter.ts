@@ -80,7 +80,10 @@ export function usePrompter({ maxWidth, fontSize, fontWeight }: TextLayout): Pro
   const total = words.length;
 
   const [lines, setLines] = useState<string[][] | null>(null);
-  const [phase, setPhase] = useState<Exclude<Phase, "done">>(settings.countdown ? "countdown" : "ready");
+  const [phase, setPhase] = useState<Exclude<Phase, "done">>(
+    // Before a recording, the speaker first sees the camera and starts when ready.
+    settings.countdown && !window.readscript.session.info?.record ? "countdown" : "ready",
+  );
   const [count, setCount] = useState(3);
   const [position, setPosition] = useState(0);
   const [voiceFailure, setVoiceFailure] = useState<VoiceFailure | null>(null);
@@ -184,7 +187,11 @@ export function usePrompter({ maxWidth, fontSize, fontWeight }: TextLayout): Pro
 
   const actions = useMemo<PrompterActions>(
     () => ({
-      toggle: () => setPhase((now) => (now === "reading" ? "paused" : "reading")),
+      toggle: () =>
+        setPhase((now) => {
+          if (now === "reading") return "paused";
+          return now === "ready" && settings.countdown ? "countdown" : "reading";
+        }),
       back: () => moveTo(starts[Math.max(0, line - 1)]),
       forward: () => moveTo(starts[Math.min(lineCount, line + 1)]),
       // Measured from the start of the line, so a second press goes one section further back.
@@ -194,7 +201,7 @@ export function usePrompter({ maxWidth, fontSize, fontWeight }: TextLayout): Pro
       faster: () => setSettings({ wpm: clampWpm(settings.wpm + WPM_STEP) }),
       close: () => window.readscript.session.close("user"),
     }),
-    [moveTo, starts, line, lineCount, sections, settings.wpm],
+    [moveTo, starts, line, lineCount, sections, settings.wpm, settings.countdown],
   );
 
   // Commands from the menu bar item, the shortcuts and a clicker.

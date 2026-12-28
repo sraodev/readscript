@@ -62,4 +62,15 @@ function listen(helper, onEvent) {
   };
 }
 
-module.exports = { askForVoice, listen, readNotches };
+/** A QR code that holds `text`, as the data address of a picture. The text goes over stdin: other programs can read arguments. */
+function drawQrCode(helper, text) {
+  return new Promise((resolve, reject) => {
+    const child = execFile(helper, ['qr'], { timeout: 5000 }, (error, stdout) => {
+      if (error) reject(error);
+      else resolve(`data:image/png;base64,${JSON.parse(stdout).png}`);
+    });
+    child.stdin.end(text);
+  });
+}
+
+module.exports = { askForVoice, drawQrCode, listen, readNotches };

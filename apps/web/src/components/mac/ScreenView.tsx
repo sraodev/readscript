@@ -3,6 +3,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { setSettings, useSettings } from "@/lib/mac/settings";
 import { usePrompter } from "@/lib/mac/use-prompter";
+import { useRecorder } from "@/lib/mac/use-recorder";
+import { CameraPreview, RecordingDot } from "./Camera";
 import { PrompterLines, type Row } from "./PrompterLines";
 
 /** How strongly the current line and the lines after it stand out from the background, in percent. */
@@ -24,6 +26,8 @@ export function ScreenView() {
   const mirrored = window.readscript.session.info?.mode === "glass";
   const fontSize = 60 * textScale;
   const prompter = usePrompter({ maxWidth: width * 0.8, fontSize, fontWeight: 500 });
+  const { camera, waiting, recording, problem } = useRecorder(prompter?.title ?? "", prompter?.phase);
+  const notice = problem ?? prompter?.notice;
   const actions = prompter?.actions;
 
   useEffect(() => {
@@ -68,11 +72,13 @@ export function ScreenView() {
         transform: `scale(${mirrored ? -1 : 1}, ${upsideDown ? -1 : 1})`,
       }}
     >
+      {recording && <RecordingDot className="absolute top-6 left-6" />}
       {prompter?.phase === "ready" && (
         <>
+          {(camera || waiting) && <CameraPreview camera={camera} className="h-[270px] w-[480px] rounded-3xl" />}
           <h1 className="text-[40px] font-medium">{prompter.title || "Untitled"}</h1>
           <p className={HINT} style={{ color: shade(62) }}>
-            Space starts and pauses. Esc closes.
+            {camera ? "Space starts the script and the video. Esc closes." : "Space starts and pauses. Esc closes."}
           </p>
         </>
       )}
@@ -97,9 +103,9 @@ export function ScreenView() {
           />
         </div>
       )}
-      {prompter?.notice && (
+      {notice && (
         <p role="status" className={`absolute inset-x-0 bottom-10 text-center ${HINT}`} style={{ color: shade(62) }}>
-          {prompter.notice}
+          {notice}
         </p>
       )}
     </main>

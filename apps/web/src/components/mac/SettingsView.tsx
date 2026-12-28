@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { AiSetup } from "@/lib/mac/bridge";
+import type { AiSetup, RemoteLink } from "@/lib/mac/bridge";
 import { setSettings, useSettings } from "@/lib/mac/settings";
 import type { FontFamily } from "@/store";
 import { Toggle } from "./Toggle";
@@ -41,6 +41,48 @@ function ColorPicker({ label, value, onChange }: { label: string; value: string;
   );
 }
 
+const COPY_BUTTON = "h-9 text-[#F4F4F6] underline decoration-[#5C5C66] underline-offset-[5px]";
+
+/** The code that connects a phone. Shown only while the remote is on. */
+function RemoteCode() {
+  const [remote, setRemote] = useState<RemoteLink | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    window.readscript.remote.link().then(setRemote);
+  }, []);
+
+  if (!remote) return null;
+  if ("problem" in remote) {
+    return (
+      <p role="status" className={NOTE}>
+        {remote.problem}
+      </p>
+    );
+  }
+  return (
+    <div className="mt-1 mb-3 flex items-center gap-5">
+      {/* eslint-disable-next-line @next/next/no-img-element -- drawn by the app a moment ago */}
+      <img src={remote.picture} alt="QR code with the link to the remote" className="size-[132px] rounded-lg" />
+      <div>
+        <p className={NOTE}>
+          Scan this with your phone. It has to be on the same Wi-Fi as this Mac. The code changes when ReadScript restarts.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            window.readscript.remote.copyLink();
+            setCopied(true);
+          }}
+          className={`mt-1 text-[15px] ${COPY_BUTTON}`}
+        >
+          {copied ? "Copied" : "Copy the link"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function SettingsView() {
   const settings = useSettings();
   const [openAtLogin, setOpenAtLogin] = useState(false);
@@ -51,8 +93,8 @@ export function SettingsView() {
   }, []);
 
   return (
-    <main className="h-screen bg-[#0C0C0E] px-10 pt-14">
-      <div className="absolute inset-x-0 top-0 h-[52px] [-webkit-app-region:drag]" />
+    <main className="h-screen overflow-y-auto bg-[#0C0C0E] px-10 pt-14 pb-10">
+      <div className="fixed inset-x-0 top-0 z-10 h-[52px] bg-[#0C0C0E] [-webkit-app-region:drag]" />
       <Row label="Text size">
         <input
           type="range"
@@ -90,6 +132,13 @@ export function SettingsView() {
       <Row label="Clicker or foot pedal">
         <Toggle label="Clicker or foot pedal" on={settings.clicker} onChange={(clicker) => setSettings({ clicker })} />
       </Row>
+      <Row label="Hide the Island from screen sharing">
+        <Toggle
+          label="Hide the Island from screen sharing"
+          on={settings.hideIsland}
+          onChange={(hideIsland) => setSettings({ hideIsland })}
+        />
+      </Row>
       <Row label="Open at login">
         <Toggle
           label="Open at login"
@@ -114,6 +163,17 @@ export function SettingsView() {
       </Row>
 
       <div className="mt-6">
+        <Row label="Remote control from a phone">
+          <Toggle label="Remote control from a phone" on={settings.remote} onChange={(remote) => setSettings({ remote })} />
+        </Row>
+        {settings.remote ? (
+          <RemoteCode />
+        ) : (
+          <p className={NOTE}>Start, pause and steer the script from a phone. It never shows your scripts.</p>
+        )}
+      </div>
+
+      <div className="mt-6">
         <Row label="Let AI apps use my scripts">
           <Toggle label="Let AI apps use my scripts" on={settings.aiApps} onChange={(aiApps) => setSettings({ aiApps })} />
         </Row>
@@ -129,7 +189,7 @@ export function SettingsView() {
                       window.readscript.aiApps.copySetup(target);
                       setCopied(target);
                     }}
-                    className="h-9 px-3 text-[#F4F4F6] underline decoration-[#5C5C66] underline-offset-[5px]"
+                    className={`px-3 ${COPY_BUTTON}`}
                   >
                     {label}
                   </button>
@@ -149,7 +209,6 @@ export function SettingsView() {
         )}
       </div>
 
-      <p className={`mt-6 ${NOTE}`}>If you share your whole screen, others can see your script.</p>
     </main>
   );
 }

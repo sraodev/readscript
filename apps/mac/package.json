@@ -1,7 +1,7 @@
 {
   "name": "readscript-desktop",
   "productName": "ReadScript",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "ReadScript teleprompter for Mac",
   "private": true,
   "main": "src/main.js",
@@ -11,7 +11,9 @@
     "start": "electron .",
     "pretest": "npm run helper",
     "test": "node --test",
-    "dist": "npm run renderer && npm run helper && electron-builder --mac --publish never"
+    "dist": "npm run renderer && npm run dist:apple-silicon && npm run dist:intel",
+    "dist:apple-silicon": "./helper/build.sh arm64 && electron-builder --mac --arm64 --publish never",
+    "dist:intel": "./helper/build.sh x64 && electron-builder --mac --x64 --publish never -c.dmg.artifactName=ReadScript-Intel.dmg"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -21,6 +23,7 @@
     "appId": "dev.readscript.mac",
     "files": [
       "src/**/*.js",
+      "src/remote.html",
       "!src/**/*.test.js",
       "assets/*.png"
     ],
@@ -30,7 +33,7 @@
         "to": "renderer"
       },
       {
-        "from": "build/ReadScriptHelper",
+        "from": "build/${arch}/ReadScriptHelper",
         "to": "ReadScriptHelper"
       }
     ],
@@ -40,18 +43,12 @@
     "mac": {
       "category": "public.app-category.productivity",
       "icon": "assets/icon.icns",
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "arm64"
-          ]
-        }
-      ],
+      "target": "dmg",
       "identity": "-",
       "hardenedRuntime": true,
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "ReadScript listens to your voice so the script can follow you.",
+        "NSCameraUsageDescription": "ReadScript films you while you read when Record video is on.",
+        "NSMicrophoneUsageDescription": "ReadScript listens to your voice so the script can follow you, and records it with your video.",
         "NSSpeechRecognitionUsageDescription": "ReadScript recognises the words you say so the script can follow you."
       },
       "entitlements": "entitlements.plist",

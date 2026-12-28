@@ -45,4 +45,4 @@ npm test
 npm run dist
 ```
 
-This writes `dist/ReadScript.dmg`.
+This writes `dist/ReadScript.dmg` for Apple silicon and `dist/ReadScript-Intel.dmg` for Intel Macs.

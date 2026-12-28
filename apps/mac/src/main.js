@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -15,10 +16,14 @@ const {
   protocol,
   screen,
   session,
+  shell,
+  systemPreferences,
 } = require('electron');
 const { serveScripts, setupFor } = require('./ai-apps');
-const { askForVoice, listen, readNotches } = require('./helper');
+const { askForVoice, drawQrCode, listen, readNotches } = require('./helper');
 const { placeIsland, placeScreen } = require('./layout');
+const { openRecording } = require('./recording');
+const { localAddress, serveRemote } = require('./remote');
 const { rendererFile } = require('./renderer-files');
 const { createSettings } = require('./settings');
 
@@ -28,7 +33,7 @@ const RENDERER = app.isPackaged
   : path.join(__dirname, '../../web/out-mac');
 const HELPER = app.isPackaged
   ? path.join(process.resourcesPath, 'ReadScriptHelper')
-  : path.join(__dirname, '../build/ReadScriptHelper');
+  : path.join(__dirname, '../build', process.arch, 'ReadScriptHelper');
 
 // The screens are a static export that starts from inline scripts, so those are allowed.
 // The only outside address a screen may reach is Google Docs, for "Google Docs link".
@@ -56,6 +61,9 @@ const SHORTCUTS = {
   clickerBack: 'PageUp',
 };
 
+const REMOTE_PORT = 7368;
+const LAST_VIDEO_MS = 5000;
+
 let settings;
 let notches = [];
 let tray;
@@ -64,10 +72,14 @@ let mainWindowListening = null;
 let lastRequest = 0;
 let settingsWindow = null;
 let sessionWindow = null;
+let sessionIsland = false;
 let sessionPhase = null;
 let openingSession = false;
 let stopListening = null;
 let keepAwake = null;
+let remote = null;
+let recording = null;
+let quitting = false;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -134,7 +146,7 @@ function showSettings() {
   }
   settingsWindow = new BrowserWindow({
     width: 480,
-    height: 640,
+    height: 720,
     resizable: false,
     minimizable: false,
     maximizable: false,
@@ -181,6 +193,90 @@ async function answerAiApp(request) {
   return reply;
 }
 
+// ---- Remote control from a phone ----
+
+/** Turns the remote on or off to match the settings. Each time it is turned on, only a new link works. */
+function updateRemote() {
+  if (settings.get().remote === !!remote) return;
+  if (remote) {
+    remote.server.then((server) => server.close(), () => {});
+    remote = null;
+    return;
+  }
+  const token = crypto.randomBytes(16).toString('hex');
+  const server = serveRemote({
+    token,
+    port: REMOTE_PORT,
+    getPhase: () => sessionPhase,
+    onCommand: (command) => (command === 'toggle' ? toggleSession() : commandSession(command)),
+  });
+  server.catch((error) => console.error('Could not start the remote:', error.message));
+  remote = { token, server };
+}
+
+async function remoteLink() {
+  if (!remote) return { problem: 'The remote is off.' };
+  const { token, server } = remote;
+  const address = localAddress();
+  if (!address) return { problem: 'Connect this Mac to a network first, then turn this on again.' };
+  try {
+    const { port } = await server;
+    const link = `http://${address}:${port}/#${token}`;
+    return { link, picture: await drawQrCode(HELPER, link) };
+  } catch (error) {
+    console.error('Could not show the remote:', error.message);
+    return { problem: 'The remote could not be started. Turn it off and on again.' };
+  }
+}
+
+// ---- Video ----
+
+function startRecording(title) {
+  try {
+    recording = openRecording(path.join(app.getPath('videos'), 'ReadScript'), title);
+    return null;
+  } catch (error) {
+    console.error('Could not create the video:', error.message);
+    return 'The video can’t be saved in your Movies folder, so this isn’t recorded.';
+  }
+}
+
+function writeRecording(video) {
+  try {
+    recording?.write(Buffer.from(video));
+    return null;
+  } catch (error) {
+    console.error('Could not write the video:', error.message);
+    return 'The video stopped here, because it can’t be saved. Is the disk full?';
+  }
+}
+
+function finishRecording() {
+  if (!recording) return;
+  const file = recording.end();
+  recording = null;
+  if (quitting) app.quit();
+  else if (file) shell.showItemInFolder(file);
+}
+
+/** Keeps the window until the last of the video is in the file. */
+function closeAfterRecording(event) {
+  if (!recording) return;
+  event.preventDefault();
+  const window = sessionWindow;
+  window.hide();
+  window.webContents.send('recording:stop');
+  const close = () => {
+    clearTimeout(tooLong);
+    ipcMain.off('recording:finish', close);
+    finishRecording();
+    if (!window.isDestroyed()) window.destroy();
+  };
+  // If the screen has crashed, what is in the file already has to do.
+  const tooLong = setTimeout(close, LAST_VIDEO_MS);
+  ipcMain.once('recording:finish', close);
+}
+
 // ---- Reading session: the Island, full screen or glass window ----
 
 function commandSession(command) {
@@ -197,12 +293,17 @@ async function toggleSession() {
   openingSession = true;
   // Asked before the window opens: full screen would cover macOS's question.
   if (settings.get().voice) await askForVoice(HELPER);
+  if (settings.get().record) {
+    // A refusal is reported by the screen, when it finds no camera to use.
+    await systemPreferences.askForMediaAccess('camera');
+    await systemPreferences.askForMediaAccess('microphone');
+  }
   openSession();
   openingSession = false;
 }
 
 function openSession() {
-  const { mode } = settings.get();
+  const { mode, record, hideIsland } = settings.get();
   const displays = screen.getAllDisplays();
   const primaryId = screen.getPrimaryDisplay().id;
   const island = mode === 'island';
@@ -224,8 +325,9 @@ function openSession() {
     enableLargerThanScreen: true,
     show: false,
     ...(island ? { transparent: true, focusable: false } : { backgroundColor: '#000000' }),
-    webPreferences: webPreferences({ mode, notch }),
+    webPreferences: webPreferences({ mode, notch, record }),
   });
+  if (island) window.setContentProtection(hideIsland);
   window.setAlwaysOnTop(true, 'screen-saver');
   window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
   // Clicks pass through to the app underneath until the pointer is on the Island itself.
@@ -237,6 +339,8 @@ function openSession() {
   });
 
   sessionWindow = window;
+  sessionIsland = island;
+  window.on('close', closeAfterRecording);
   window.on('closed', endSession);
   window.loadURL(`${ORIGIN}/mac/${island ? 'island' : 'screen'}`);
   keepAwake = powerSaveBlocker.start('prevent-display-sleep');
@@ -321,6 +425,7 @@ function applicationMenu() {
         { label: 'Export as Text…', accelerator: 'Command+E', click: () => commandScripts('export') },
         { type: 'separator' },
         { label: 'Delete Script', accelerator: 'Command+Backspace', click: () => commandScripts('delete') },
+        { label: 'Search Scripts', accelerator: 'Command+F', click: () => commandScripts('find') },
         { type: 'separator' },
         { role: 'close' },
       ],
@@ -341,7 +446,9 @@ function handleMessages() {
   ipcMain.on('settings:set', (_event, patch) => {
     const next = settings.set(patch);
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send('settings:changed', next);
+    if (sessionWindow && sessionIsland) sessionWindow.setContentProtection(next.hideIsland);
     registerSessionShortcuts();
+    updateRemote();
   });
 
   ipcMain.handle('login-item:get', () => app.getLoginItemSettings().openAtLogin);
@@ -386,6 +493,15 @@ function handleMessages() {
   });
   ipcMain.on('ai-apps:copy-setup', (_event, target) => clipboard.writeText(setupFor(target, HELPER)));
 
+  ipcMain.handle('remote:link', remoteLink);
+  ipcMain.on('remote:copy-link', async () => {
+    const { link } = await remoteLink();
+    if (link) clipboard.writeText(link);
+  });
+
+  ipcMain.handle('recording:start', (event, title) => (fromSession(event) ? startRecording(title) : null));
+  ipcMain.handle('recording:write', (event, video) => (fromSession(event) ? writeRecording(video) : null));
+
   ipcMain.on('session:toggle', toggleSession);
   ipcMain.on('session:close', (event, reason) => {
     if (!fromSession(event)) return;
@@ -424,6 +540,9 @@ if (!app.requestSingleInstanceLock()) {
   // The app stays in the menu bar when its windows are closed.
   app.on('window-all-closed', () => {});
   app.on('activate', showMainWindow);
+  app.on('before-quit', () => {
+    quitting = true;
+  });
   app.on('will-quit', stopVoice);
   app.on('web-contents-created', (_event, contents) => {
     // The screens never open other windows or leave the app's own pages.
@@ -436,9 +555,12 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     settings = createSettings(path.join(app.getPath('userData'), 'settings.json'));
     protocol.handle('app', serveRenderer);
-    // The microphone is used by the helper, so the screens themselves need no permissions.
-    session.defaultSession.setPermissionRequestHandler((_contents, _permission, allow) => allow(false));
+    // Only filming the speaker needs a permission. Follow my voice listens in the helper.
+    session.defaultSession.setPermissionRequestHandler((contents, permission, allow) =>
+      allow(permission === 'media' && settings.get().record && contents === sessionWindow?.webContents),
+    );
     handleMessages();
+    updateRemote();
     await refreshNotches();
     screen.on('display-added', refreshNotches);
     screen.on('display-removed', refreshNotches);

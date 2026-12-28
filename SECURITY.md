@@ -18,9 +18,10 @@ Do not post the details of a security problem in a public issue. Use **Security 
 
 - Its screens run sandboxed, without access to Node.js, and cannot open other pages or windows.
 - A content security policy lets the screens reach Google Docs only.
-- A separate Swift helper uses the microphone. The screens have no permission to.
-- AI apps can reach the scripts only after you turn on **Let AI apps use my scripts**. They start the Swift helper, which talks to the app through a socket file that only your user account can open. Nothing listens on the network.
+- A separate Swift helper listens for **Follow my voice**. The screens may use the camera and microphone only while a script is up and **Record video** is on.
+- AI apps can reach the scripts only after you turn on **Let AI apps use my scripts**. They start the Swift helper, which talks to the app through a socket file that only your user account can open. This does not use the network.
 - AI apps can list, read, write and start scripts. They cannot delete them.
+- **Remote control from a phone** is off until you turn it on. The app then answers on port 7368 to devices on the same network. They need the code from Settings, which is new each time the app opens. The remote can start, pause and steer the script. It cannot read, change or list scripts.
 - Speech is recognised on the Mac when it supports the language. Otherwise macOS sends the audio to Apple.
 
 ## Known limits
@@ -28,4 +29,5 @@ Do not post the details of a security problem in a public issue. Use **Security 
 - The Mac app is not signed with an Apple Developer certificate or notarized. macOS cannot tell you who made it. Download it only from the links in the README.
 - For the same reason the app turns off macOS library validation, which Electron needs without a certificate.
 - The content security policy allows inline scripts, because the exported screens start from them.
+- The phone remote uses plain HTTP. Someone who can read the traffic on your Wi-Fi could copy the code and use the remote until ReadScript closes. Keep it off on networks you do not trust.
 - The Mac app does not update itself.

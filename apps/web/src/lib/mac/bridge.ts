@@ -19,11 +19,17 @@ export interface MacSettings {
   upsideDown: boolean;
   /** AI apps on this Mac may read, write and start scripts. */
   aiApps: boolean;
+  /** Film the speaker while the script is read. */
+  record: boolean;
+  /** Leave the Island out of screen sharing, recordings and screenshots. */
+  hideIsland: boolean;
+  /** A phone on the same network may start, pause and steer the script. */
+  remote: boolean;
 }
 
 export type Phase = "ready" | "countdown" | "reading" | "paused" | "done";
 export type SessionCommand = "toggle" | "slower" | "faster" | "back" | "previousSection" | "nextSection";
-export type ScriptsCommand = "new" | "delete" | "export";
+export type ScriptsCommand = "new" | "delete" | "export" | "find";
 export type AiSetup = "claude-code" | "codex" | "json";
 export type VoiceFailure = "microphone" | "speech" | "unavailable";
 export type VoiceEvent =
@@ -45,6 +51,9 @@ export interface ScriptReply {
   text?: string;
   error?: string;
 }
+
+/** How a phone reaches this Mac, or why it cannot. The picture is a QR code of the link. */
+export type RemoteLink = { link: string; picture: string } | { problem: string };
 
 type Unsubscribe = () => void;
 
@@ -75,7 +84,7 @@ export interface Bridge {
   };
   session: {
     /** Set only in the Island, full screen and glass windows. */
-    info: { mode: Mode; notch: Notch | null } | null;
+    info: { mode: Mode; notch: Notch | null; record: boolean } | null;
     /** Starts reading the current script, or pauses and resumes it. */
     toggle(): void;
     close(reason: "user" | "done" | "empty"): void;
@@ -83,6 +92,21 @@ export interface Bridge {
     /** The Island lets clicks through to the app underneath unless the pointer is on it. */
     setHover(inside: boolean): void;
     onCommand(callback: (command: SessionCommand) => void): Unsubscribe;
+  };
+  remote: {
+    /** The link is new each time the remote is turned on or the app starts. */
+    link(): Promise<RemoteLink>;
+    copyLink(): void;
+  };
+  /** The video file, written from the Island, full screen and glass windows only. */
+  recording: {
+    /** Creates the file. Resolves to what went wrong, or null. */
+    start(title: string): Promise<string | null>;
+    write(video: ArrayBuffer): Promise<string | null>;
+    /** All of the video was written. The app then closes the file and shows it in the Finder. */
+    finish(): void;
+    /** The window is about to close, so the rest of the video has to be written now. */
+    onStop(callback: () => void): Unsubscribe;
   };
   voice: {
     start(): void;

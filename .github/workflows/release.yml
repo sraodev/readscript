@@ -42,6 +42,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          shasum -a 256 ReadScript.dmg > checksums.txt
-          gh release create "$GITHUB_REF_NAME" ReadScript.dmg checksums.txt \
+          shasum -a 256 ReadScript.dmg ReadScript-Intel.dmg > checksums.txt
+          gh release create "$GITHUB_REF_NAME" ReadScript.dmg ReadScript-Intel.dmg checksums.txt \
             --draft --verify-tag --generate-notes --title "ReadScript ${GITHUB_REF_NAME#v}"

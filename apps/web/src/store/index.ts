@@ -5,6 +5,8 @@ export interface Script {
   id: string;
   title: string;
   content: string;
+  /** The folder's name, in the Mac app. Scripts without one are in no folder. */
+  folder?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -51,7 +53,7 @@ interface AppState {
   settings: Settings;
 
   addScript: (title: string, content: string) => string;
-  updateScript: (id: string, updates: Partial<Pick<Script, "title" | "content">>) => void;
+  updateScript: (id: string, updates: Partial<Pick<Script, "title" | "content" | "folder">>) => void;
   deleteScript: (id: string) => void;
   /** Saves what was typed. Typing starts a script when none is open, and a script left empty is removed. */
   editActiveScript: (updates: Partial<Pick<Script, "title" | "content">>) => void;

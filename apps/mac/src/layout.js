@@ -1,7 +1,7 @@
 // Where the reading windows go. All sizes are in points.
 
 // The Island window is a fixed transparent area; the Island is drawn inside it and changes size there.
-const ISLAND_WINDOW = { width: 560, height: 260 };
+const ISLAND_WINDOW = { width: 560, height: 340 };
 // Space between the menu bar and the floating bar on a screen without a notch.
 const BAR_GAP = 17;
 

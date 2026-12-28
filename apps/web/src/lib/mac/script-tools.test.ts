@@ -58,7 +58,7 @@ test("an update made from an older version is refused, and nothing is lost", () 
 test("an update has to change something", () => {
   const { id } = data(ask("create_script", { title: "Welcome", content: "Good evening." }));
   const { version } = data(ask("read_script", { id }));
-  assert.match(ask("update_script", { id, version }).error!, /title or content/);
+  assert.match(ask("update_script", { id, version }).error!, /title, content or folder/);
 });
 
 test("starting a script makes it the current one", () => {
@@ -76,4 +76,13 @@ test("a script with no words cannot be started", () => {
 test("an unknown id and missing text are explained", () => {
   assert.match(ask("read_script", { id: "nope" }).error!, /list_scripts/);
   assert.match(ask("create_script", { title: "Welcome" }).error!, /content/);
+});
+
+test("an AI app sees the folders and can choose one", () => {
+  const id = JSON.parse(ask("create_script", { title: "Episode 3", content: "Salt.", folder: " Podcast " }).text!).id;
+  const listed = () => JSON.parse(ask("list_scripts").text!).find((script: { id: string }) => script.id === id);
+  assert.equal(listed().folder, "Podcast");
+  const { version } = JSON.parse(ask("read_script", { id }).text!);
+  assert.equal(ask("update_script", { id, version, folder: "" }).error, undefined);
+  assert.equal("folder" in listed(), false);
 });

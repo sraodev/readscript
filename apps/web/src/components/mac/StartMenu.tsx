@@ -66,6 +66,12 @@ export function StartMenu({ wordCount }: { wordCount: number }) {
         on={settings.voice}
         onClick={() => setSettings({ voice: !settings.voice })}
       />
+      <Item
+        role="menuitemcheckbox"
+        label="Record video"
+        on={settings.record}
+        onClick={() => setSettings({ record: !settings.record })}
+      />
       <div className="flex h-10 items-center pr-1.5 pl-[38px] text-[15px] text-[#C6C6CD]">
         <span className="flex-1">Finish in</span>
         <button

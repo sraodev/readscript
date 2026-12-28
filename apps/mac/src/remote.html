@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ReadScript remote</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+    min-height: 100dvh; padding: 24px; background: #0c0c0e; color: #f4f4f6;
+    font: 500 16px/1.4 -apple-system, system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  }
+  p { min-height: 1.4em; color: #b7b8c1; text-align: center; }
+  button {
+    border: 1px solid rgb(255 255 255 / 0.14); border-radius: 999px; background: rgb(255 255 255 / 0.08);
+    color: inherit; font: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  button:active { background: rgb(255 255 255 / 0.18); }
+  button:focus-visible { outline: 2px solid #f4f4f6; outline-offset: 4px; }
+  button:disabled { opacity: 0.4; }
+  #toggle { width: 176px; height: 176px; border: 4px solid #f4f4f6; background: none; padding: 8px; }
+  #toggle span { display: grid; place-items: center; height: 100%; border-radius: inherit; background: #ff3b30; font-size: 22px; }
+  #toggle:active span { background: #d92d24; }
+  div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 360px); }
+  div button { height: 60px; }
+  div button:last-child:nth-child(odd) { grid-column: span 2; }
+</style>
+<p id="status" role="status"></p>
+<button id="toggle" data-command="toggle"><span>Start</span></button>
+<div>
+  <button data-command="slower">Slower</button>
+  <button data-command="faster">Faster</button>
+  <button data-command="previousSection">Previous section</button>
+  <button data-command="nextSection">Next section</button>
+  <button data-command="back">Back one line</button>
+</div>
+<script>
+  const headers = { Authorization: `Bearer ${location.hash.slice(1)}` };
+  const say = (text) => { document.getElementById('status').textContent = text; };
+  const label = document.querySelector('#toggle span');
+
+  async function refresh() {
+    try {
+      const response = await fetch('/state', { headers });
+      if (response.status === 401) return say('This code is no longer valid. Scan the new one in ReadScript’s settings.');
+      const { phase } = await response.json();
+      const running = phase === 'reading' || phase === 'countdown';
+      label.textContent = running ? 'Pause' : 'Start';
+      for (const button of document.querySelectorAll('div button')) button.disabled = phase === null;
+      say('');
+    } catch {
+      say('ReadScript can’t be reached. Is this phone on the same Wi-Fi as the Mac?');
+    }
+  }
+
+  document.addEventListener('click', async ({ target }) => {
+    const button = target.closest('button');
+    if (!button) return;
+    await fetch('/command', { method: 'POST', headers, body: JSON.stringify({ command: button.dataset.command }) }).catch(() => {});
+    setTimeout(refresh, 150);
+  });
+  setInterval(refresh, 1000);
+  refresh();
+</script>
+</html>
