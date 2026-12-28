@@ -42,7 +42,7 @@ There is a web app that runs in your browser and a full app for the Mac. An Andr
 | Platform | How to get it | What it needs |
 | --- | --- | --- |
 | Mac | [Download ReadScript.dmg](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg) | Apple silicon, macOS 13 or later. [Intel version](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript-Intel.dmg), not tested on an Intel Mac yet |
-| Web | [Open the web app](https://readscript.pages.dev/app) | A current browser. Only Chrome has been checked |
+| Web | [Open the web app](https://readscript.pages.dev/app) | A current browser. Checked in Chrome and in WebKit, the engine Safari uses. Not in Firefox yet |
 | Android | Planned | |
 
 macOS blocks the Mac app the first time, because it is not signed with an Apple certificate yet. To allow it, open System Settings, choose Privacy & Security, then Open Anyway. The [install guide](./docs/user/install.md) has every step.

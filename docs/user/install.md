@@ -15,7 +15,7 @@ When you first start a script with **Follow my voice** on, macOS asks for the mi
 
 ## Web
 
-[Open the web app](https://readscript.pages.dev/app). There is nothing to install and no account to make. Only Chrome has been checked so far.
+[Open the web app](https://readscript.pages.dev/app). There is nothing to install and no account to make. It has been checked in Chrome and in WebKit, the engine Safari uses. Firefox has not been checked yet.
 
 ## Android
 

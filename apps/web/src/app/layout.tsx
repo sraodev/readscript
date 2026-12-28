@@ -13,6 +13,8 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Used for a few words only, so it can wait until a page needs it.
+  preload: false,
 });
 
 const ANALYTICS_ID = "G-4XW8E125GQ";
@@ -57,10 +59,6 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   metadataBase: SITE,
-  robots: {
-    index: true,
-    follow: true,
-  },
 };
 
 export default function RootLayout({

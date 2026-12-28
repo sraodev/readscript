@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { SOURCE_CODE } from "@/lib/site";
-import { Headline, HOME_COLUMN } from "./parts";
+import { Headline, HOME_COLUMN, MAC_INTEL_DOWNLOAD } from "./parts";
 
 function Question({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -28,7 +28,8 @@ export function Questions() {
             pause when you pause, and show your script beside the camera.
           </p>
           <p>
-            You’ll need Apple silicon and macOS 13 or later. Open the downloaded DMG and
+            You’ll need macOS 13 or later. The download is for Apple silicon. For an Intel
+            Mac, get the <a href={MAC_INTEL_DOWNLOAD}>Intel version</a>. Open the DMG and
             drag ReadScript to Applications. The app is unsigned.{" "}
             <Link href="/help#install-mac">First launch instructions</Link>
           </p>

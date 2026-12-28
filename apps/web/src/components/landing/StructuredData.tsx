@@ -35,7 +35,7 @@ const DATA = {
       downloadUrl: MAC_DOWNLOAD,
       applicationCategory: "MultimediaApplication",
       operatingSystem: "macOS 13 or later",
-      processorRequirements: "Apple silicon",
+      processorRequirements: "Apple silicon or Intel",
       offers: FREE,
       publisher: PUBLISHER,
     },
