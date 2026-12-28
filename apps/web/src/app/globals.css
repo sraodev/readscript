@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+:root {
+  --background: #000000;
+  --foreground: #ededed;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Landing page: dark sheets in two tones, cards one step lighter, cream text, one accent. */
+  --color-site-ink: #12110f;
+  --color-site-ink-2: #1b1917;
+  --color-site-ink-3: #262421;
+  --color-site-cream: #efe9de;
+  --color-site-cream-2: #aaa398;
+  --color-site-cream-3: #8a847a;
+  --color-site-accent: #d4291c;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Hide scrollbar everywhere teleprompter uses scroll */
+.teleprompter-scroll::-webkit-scrollbar { display: none; }
+.teleprompter-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out;
+}
+
+/* Slide-up animation for panels */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+/* Settings drawer slide-in */
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Broadcast-style countdown — clean zoom in, hold, zoom out */
+@keyframes countZoom {
+  0% {
+    transform: scale(3);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.animate-count {
+  animation: countZoom 1s ease-out forwards;
+}
+
+/* Circular sweep timer behind countdown number */
+@keyframes countSweep {
+  from { --sweep: 0deg; }
+  to { --sweep: 360deg; }
+}
+
+@property --sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.countdown-ring {
+  animation: countSweep 1s linear forwards;
+  background: conic-gradient(
+    rgba(255, 255, 255, 0.08) var(--sweep),
+    transparent var(--sweep)
+  );
+}
+
+/* Active line flash — brief brightness burst + scale punch on line change */
+@keyframes lineFlash {
+  0% { filter: brightness(1.8); transform: scale(1.03); }
+  40% { filter: brightness(1.2); transform: scale(1.02); }
+  100% { filter: brightness(1); transform: scale(1.02); }
+}
+
+.line-active {
+  animation: lineFlash 0.5s ease-out forwards;
+}
+
+/* Reading pointer — bold breathing pulse when playing */
+@keyframes pointerPulse {
+  0%, 100% { opacity: 0.8; transform: translateY(-50%) scale(1); }
+  50% { opacity: 1; transform: translateY(-50%) scale(1.08); }
+}
+
+.reading-pointer {
+  animation: pointerPulse 1.8s ease-in-out infinite;
+}
+
+.reading-pointer.paused {
+  animation: none;
+  opacity: 0.4;
+}
+
+/* Mode transition — zoom-fade into teleprompter */
+@keyframes modeEnter {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-mode-enter {
+  animation: modeEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Mode transition — fade out editor */
+@keyframes modeExit {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(0.97); }
+}
+
+.animate-mode-exit {
+  animation: modeExit 0.25s ease-in both;
+}
+
+/* Start button — micro press on click */
+.btn-start {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 12px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-start:hover:not(:disabled) {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 8px 24px rgba(255, 255, 255, 0.12),
+    0 0 40px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.btn-start:active:not(:disabled) {
+  box-shadow:
+    0 0 1px rgba(0, 0, 0, 0.4),
+    0 1px 4px rgba(255, 255, 255, 0.04),
+    inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.1s;
+}
+
+.btn-start:disabled {
+  box-shadow: none;
+}
+
+/* Full-page drop overlay — pulsing border */
+@keyframes dropPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.1), 0 0 60px rgba(255,255,255,0.02); }
+  50% { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.25), 0 0 80px rgba(255,255,255,0.05); }
+}
+
+.drop-overlay {
+  animation: dropPulse 1.5s ease-in-out infinite;
+}
+
+/* Floating grain overlay for depth */
+.grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Landing page
+   ═══════════════════════════════════════════════════════ */
+
+.site a:focus-visible {
+  outline: 2px solid #efe9de;
+  outline-offset: 3px;
+}
+
+@keyframes siteRise {
+  from { opacity: 0; transform: translateY(32px); }
+}
+/* Holds a sheet where it is while the next one slides over it.
+   A sheet shorter than the screen is held by its own height. */
+@keyframes sitePin {
+  to { transform: translateY(min(100%, 100vh)); }
+}
+/* Taller sheets keep moving at part speed, so their last lines are not covered at once. */
+@keyframes siteDrift {
+  to { transform: translateY(calc(min(100%, 100vh) * 0.6)); }
+}
+@keyframes siteLit {
+  from { color: #6e685f; }
+}
+@keyframes siteFill {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-enter {
+    animation: siteRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Motion tied to the scroll position. A browser without it shows the finished page. */
+  @supports (animation-timeline: view()) {
+    .site-sheet {
+      animation: siteDrift linear both;
+      animation-timeline: view();
+      animation-range: exit;
+    }
+    .site-sheet-pin {
+      animation-name: sitePin;
+    }
+    .site-rise {
+      animation: siteRise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    .site-track {
+      view-timeline-name: --site-track;
+    }
+    /* --i is an item's place in its row, so each one starts a little after the one before. */
+    .site-lit {
+      animation: siteLit linear both;
+      animation-timeline: --site-track;
+      animation-range: cover calc(16% + var(--i) * 6%) cover calc(26% + var(--i) * 6%);
+    }
+    .site-fill {
+      transform-origin: 0 50%;
+      animation: siteFill linear both;
+      animation-timeline: --site-track;
+      animation-range: cover calc(18% + var(--i) * 8%) cover calc(34% + var(--i) * 8%);
+    }
+  }
+}
+
+/* Custom scrollbar for editor */
+.editor-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.editor-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.editor-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+.editor-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}

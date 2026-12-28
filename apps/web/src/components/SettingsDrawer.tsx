@@ -1,0 +1,285 @@
+"use client";
+
+import { useAppStore } from "@/store";
+import { X } from "lucide-react";
+
+interface SettingsDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  isLightBg: boolean;
+}
+
+export default function SettingsDrawer({ open, onClose, isLightBg }: SettingsDrawerProps) {
+  const { settings, updateSettings } = useAppStore();
+  const { bgColor, textColor, highlightColor, countdown, flipVertical, marginX, lineHeight, fontFamily, fontWeight } = settings;
+
+  const labelClass = isLightBg ? "text-black/50" : "text-white/40";
+  const textClass = isLightBg ? "text-black/80" : "text-white/80";
+  const borderClass = isLightBg ? "border-black/10" : "border-white/[0.06]";
+  const bgPanel = isLightBg ? "bg-white/90" : "bg-[#0a0a0a]/95";
+  const closeBtn = isLightBg
+    ? "text-black/40 hover:text-black/70 hover:bg-black/5"
+    : "text-white/30 hover:text-white/60 hover:bg-white/5";
+
+  if (!open) return null;
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 z-30 bg-black/40"
+        onClick={onClose}
+      />
+
+      {/* Drawer */}
+      <div
+        className={`fixed right-0 top-0 z-40 h-full w-72 max-w-[85vw] ${bgPanel} backdrop-blur-xl animate-slide-in border-l ${borderClass}`}
+      >
+        <div className="flex h-full flex-col">
+          {/* Header */}
+          <div className={`flex items-center justify-between border-b ${borderClass} px-5 py-4`}>
+            <h2 className={`text-sm font-semibold ${textClass}`}>Settings</h2>
+            <button
+              onClick={onClose}
+              className={`rounded-lg p-1.5 transition-colors ${closeBtn}`}
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 overflow-y-auto p-5">
+            <div className="flex flex-col gap-6">
+              {/* Colors */}
+              <div className="flex flex-col gap-3">
+                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                  Colors
+                </span>
+
+                <div className="flex items-center justify-between">
+                  <span className={`text-sm ${textClass}`}>Background</span>
+                  <input
+                    type="color"
+                    value={bgColor}
+                    onChange={(e) => updateSettings({ bgColor: e.target.value })}
+                    className="h-7 w-10 cursor-pointer rounded-md border-0 bg-transparent"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className={`text-sm ${textClass}`}>Text</span>
+                  <input
+                    type="color"
+                    value={textColor}
+                    onChange={(e) => updateSettings({ textColor: e.target.value })}
+                    className="h-7 w-10 cursor-pointer rounded-md border-0 bg-transparent"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className={`text-sm ${textClass}`}>Highlight</span>
+                  <input
+                    type="color"
+                    value={highlightColor}
+                    onChange={(e) => updateSettings({ highlightColor: e.target.value })}
+                    className="h-7 w-10 cursor-pointer rounded-md border-0 bg-transparent"
+                  />
+                </div>
+              </div>
+
+              {/* Typography */}
+              <div className="flex flex-col gap-3">
+                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                  Typography
+                </span>
+
+                {/* Font Family */}
+                <div className="flex flex-col gap-1.5">
+                  <span className={`text-sm ${textClass}`}>Font</span>
+                  <div className="flex gap-1.5">
+                    {([
+                      ["sans", "Sans", "font-sans"],
+                      ["serif", "Serif", "font-serif"],
+                      ["mono", "Mono", "font-mono"],
+                    ] as const).map(([value, label, fontClass]) => (
+                      <button
+                        key={value}
+                        onClick={() => updateSettings({ fontFamily: value })}
+                        className={`flex-1 rounded-lg px-2 py-1.5 text-xs transition-colors ${fontClass} ${
+                          fontFamily === value
+                            ? isLightBg
+                              ? "bg-black/15 text-black"
+                              : "bg-white/15 text-white"
+                            : isLightBg
+                              ? "bg-black/5 text-black/50 hover:bg-black/10"
+                              : "bg-white/5 text-white/40 hover:bg-white/10"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Font Weight */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className={`text-sm ${textClass}`}>Weight</span>
+                    <span className={`text-xs font-mono ${labelClass}`}>{fontWeight}</span>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {([
+                      [300, "Light"],
+                      [400, "Regular"],
+                      [600, "Semi"],
+                      [700, "Bold"],
+                    ] as const).map(([value, label]) => (
+                      <button
+                        key={value}
+                        onClick={() => updateSettings({ fontWeight: value })}
+                        className={`flex-1 rounded-lg px-1 py-1.5 text-[11px] transition-colors ${
+                          fontWeight === value
+                            ? isLightBg
+                              ? "bg-black/15 text-black"
+                              : "bg-white/15 text-white"
+                            : isLightBg
+                              ? "bg-black/5 text-black/50 hover:bg-black/10"
+                              : "bg-white/5 text-white/40 hover:bg-white/10"
+                        }`}
+                        style={{ fontWeight: value }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Line Height */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className={`text-sm ${textClass}`}>Line Height</span>
+                    <span className={`text-xs font-mono ${labelClass}`}>{lineHeight}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1.0}
+                    max={2.5}
+                    step={0.1}
+                    value={lineHeight}
+                    onChange={(e) => updateSettings({ lineHeight: Number(e.target.value) })}
+                    className="w-full accent-white"
+                  />
+                </div>
+              </div>
+
+              {/* Margins */}
+              <div className="flex flex-col gap-3">
+                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                  Margins
+                </span>
+
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className={`text-sm ${textClass}`}>Horizontal</span>
+                    <span className={`text-xs font-mono ${labelClass}`}>{marginX}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={25}
+                    value={marginX}
+                    onChange={(e) => updateSettings({ marginX: Number(e.target.value) })}
+                    className="w-full accent-white"
+                  />
+                </div>
+              </div>
+
+              {/* Behavior */}
+              <div className="flex flex-col gap-3">
+                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                  Behavior
+                </span>
+
+                <div className="flex items-center justify-between">
+                  <span className={`text-sm ${textClass}`}>Countdown</span>
+                  <button
+                    onClick={() => updateSettings({ countdown: !countdown })}
+                    className={`relative h-6 w-11 rounded-full transition-colors ${
+                      countdown
+                        ? "bg-white/90"
+                        : isLightBg
+                          ? "bg-black/15"
+                          : "bg-white/15"
+                    }`}
+                  >
+                    <div
+                      className={`absolute top-0.5 h-5 w-5 rounded-full transition-all ${
+                        countdown
+                          ? "left-[22px] bg-black"
+                          : isLightBg
+                            ? "left-0.5 bg-black/40"
+                            : "left-0.5 bg-white/60"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className={`text-sm ${textClass}`}>Reverse</span>
+                  <button
+                    onClick={() => updateSettings({ flipVertical: !flipVertical })}
+                    className={`relative h-6 w-11 rounded-full transition-colors ${
+                      flipVertical
+                        ? "bg-white/90"
+                        : isLightBg
+                          ? "bg-black/15"
+                          : "bg-white/15"
+                    }`}
+                  >
+                    <div
+                      className={`absolute top-0.5 h-5 w-5 rounded-full transition-all ${
+                        flipVertical
+                          ? "left-[22px] bg-black"
+                          : isLightBg
+                            ? "left-0.5 bg-black/40"
+                            : "left-0.5 bg-white/60"
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              {/* Keyboard shortcuts */}
+              <div className="flex flex-col gap-3">
+                <span className={`text-[11px] font-medium uppercase tracking-wider ${labelClass}`}>
+                  Shortcuts
+                </span>
+                <div className={`flex flex-col gap-1.5 text-xs ${labelClass}`}>
+                  {[
+                    ["Space", "Play / Pause"],
+                    ["↑ / ↓", "Line up / down"],
+                    ["← / →", "Speed"],
+                    ["+ / −", "Font size"],
+                    ["M", "Mirror"],
+                    ["R", "Reverse"],
+                    ["A", "Alignment"],
+                    ["F", "Fullscreen"],
+                    ["S", "Sections"],
+                    ["Esc", "Exit"],
+                  ].map(([key, desc]) => (
+                    <div key={key} className="flex items-center justify-between">
+                      <kbd className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${borderClass}`}>
+                        {key}
+                      </kbd>
+                      <span>{desc}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
