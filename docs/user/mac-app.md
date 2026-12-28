@@ -63,7 +63,7 @@ In full screen and on glass you can also use these.
 
 The page starts and pauses the script, changes the speed and jumps between sections. It never shows your scripts. The code changes each time ReadScript opens, so open Settings and scan it again then.
 
-With **Record video** on, press **Start** on the Mac first. A phone cannot turn the camera on.
+With **Record video** on, press **Start** on the Mac first. A phone cannot turn the camera on. With **Follow my voice** on, a start from the phone does turn the microphone on.
 
 ## Settings
 
