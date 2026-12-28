@@ -31,7 +31,7 @@ function Points({ items, className = "" }: { items: { name: string; text: string
     <dl className={className}>
       {items.map(({ name, text }) => (
         <div key={name} className="border-t border-white/10 py-5">
-          <dt className="font-semibold">{name}</dt>
+          <dt className="font-medium">{name}</dt>
           <dd className="mt-1 max-w-[520px] leading-relaxed text-[#b7b8c1]">{text}</dd>
         </div>
       ))}

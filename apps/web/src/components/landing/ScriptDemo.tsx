@@ -3,34 +3,41 @@
 import { useState } from "react";
 import { Teleprompter } from "@/components/TeleprompterView";
 import { DEFAULT_SETTINGS } from "@/store";
+import { VoiceDots } from "./VoiceDots";
 
-const SAMPLE = `I missed the last train home.
-The next one was at five.
-So I walked across the city.
-By the time I reached the river,
-the bakeries were opening.
-I bought a loaf for breakfast.
-It never made it home.`;
+const SCRIPT = `ReadScript.
+Last night you wrote a script.
+Today the camera is on,
+and you keep looking down at it.
+So put your words up here.
+Paste them, or open a PDF.
+They move while you talk,
+and you can face the camera.
+On a Mac, they follow your voice.
+You stop, and they wait.
+You go on, and so do they.
+It is free, with no signup.
+Now tell your own story.`;
 
+/** The real reader, playing a short story about reading to a camera. */
 export function ScriptDemo() {
   const [settings, setSettings] = useState({
     ...DEFAULT_SETTINGS,
     countdown: false,
-    fontSize: 27,
-    lineHeight: 1.6,
+    fontSize: 72,
+    lineHeight: 1.3,
+    marginX: 4,
+    bgColor: "#07070a",
     textColor: "#ffffff",
-    scrollSpeed: 1,
   });
 
   return (
-    <section
-      aria-label="Teleprompter preview"
-      className="h-[clamp(316px,46dvh,404px)] sm:h-[clamp(340px,54dvh,540px)] w-full max-w-[926px] overflow-hidden rounded-2xl border border-white/15 bg-black"
-    >
+    <section aria-label="ReadScript, reading a script about itself" className="min-h-0 w-full flex-1">
       <Teleprompter
-        content={SAMPLE}
+        content={SCRIPT}
         settings={settings}
         updateSettings={(changes) => setSettings((current) => ({ ...current, ...changes }))}
+        backdrop={(line) => <VoiceDots line={line} />}
       />
     </section>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useAppStore } from "@/store";
 import type { Settings, TextAlign } from "@/store";
 import { useCountdown } from "@/hooks/useCountdown";
@@ -42,10 +43,13 @@ interface TeleprompterProps {
   content: string;
   settings: Settings;
   updateSettings: (changes: Partial<Settings>) => void;
+  /** Without it the reader is part of a page: it plays by itself, starts again at the end and leaves the page free to scroll. */
   onExit?: () => void;
+  /** Drawn behind the text. Gets the line being read, or null while paused. */
+  backdrop?: (line: string | null) => ReactNode;
 }
 
-export function Teleprompter({ content, settings, updateSettings, onExit }: TeleprompterProps) {
+export function Teleprompter({ content, settings, updateSettings, onExit, backdrop }: TeleprompterProps) {
   const preview = !onExit;
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
@@ -84,7 +88,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
   // --- Smart line breaking: split paragraphs at natural speech pauses ---
   const rawLines = useMemo(() => parseLines(content), [content]);
   const displaySize = preview && viewport.width
-    ? Math.max(14, Math.round(fontSize * Math.min(1, viewport.width / 540)))
+    ? Math.round(fontSize * Math.min(1.25, Math.max(0.47, viewport.width / 1440)))
     : fontSize;
   const lines = useSmartLines({
     width: viewport.width,
@@ -106,7 +110,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
   }, [lines]);
 
   // --- Core state ---
-  const [currentLine, setCurrentLine] = useState(preview ? 2 : 0);
+  const [currentLine, setCurrentLine] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -164,12 +168,20 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
   useAutoScroll({
     isPlaying,
     isSuspended: false,
-    scrollSpeed,
+    // The page sizes its own text, so smaller text also moves more slowly.
+    scrollSpeed: scrollSpeed * (displaySize / fontSize),
     containerRef,
     lineRefs,
     onLineChange: setCurrentLine,
     onFinished: handleScrollFinished,
   });
+
+  const measured = viewport.width > 0;
+  useEffect(() => {
+    if (!preview || !measured || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = setTimeout(() => setIsPlaying(true), 1200);
+    return () => clearTimeout(start);
+  }, [preview, measured]);
 
   // --- Elapsed timer ---
   useEffect(() => {
@@ -210,8 +222,12 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
   // --- Keyboard shortcuts ---
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (preview && (e.metaKey || e.ctrlKey || e.altKey ||
-        (e.target !== document.body && !rootRef.current?.contains(e.target as Node)))) return;
+      if (preview) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        // The page keeps its own keys. Only Space reaches the reader from outside it, while it is on screen.
+        const inside = rootRef.current?.contains(e.target as Node);
+        if (!inside && (e.target !== document.body || e.key !== " " || window.scrollY > window.innerHeight / 2)) return;
+      }
       if (settingsOpen) {
         if (e.key === "Escape") setSettingsOpen(false);
         return;
@@ -315,7 +331,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
         ? "text-right"
         : "text-center";
 
-  const controlsVisible = (showControls || (preview && !isPlaying)) && !countdownState.isActive;
+  const controlsVisible = (showControls || preview) && !countdownState.isActive;
 
   return (
     <div className={preview ? "relative h-full [contain:paint]" : "fixed inset-0 z-50 animate-mode-enter"}>
@@ -339,6 +355,8 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
           : {}),
       }}
     >
+      {backdrop?.(isPlaying ? displayLine(lines[currentLine] ?? "") : null)}
+
       {/* ───── Countdown overlay ───── */}
       {countdownState.isActive && (
         <div
@@ -398,25 +416,27 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
         }}
       >
         {/* Focus band — gradient glow zone around reading line */}
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: "-2em",
-            bottom: "-2em",
-            background: `linear-gradient(to bottom, transparent, ${highlightColor}06 35%, ${highlightColor}0a 50%, ${highlightColor}06 65%, transparent)`,
-          }}
-        />
+        {!preview && (
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: "-2em",
+              bottom: "-2em",
+              background: `linear-gradient(to bottom, transparent, ${highlightColor}06 35%, ${highlightColor}0a 50%, ${highlightColor}06 65%, transparent)`,
+            }}
+          />
+        )}
         {/* Bold arrow pointer — left edge */}
         <div
-          className={`reading-pointer ${isPlaying ? "" : "paused"}`}
+          className={preview ? undefined : `reading-pointer ${isPlaying ? "" : "paused"}`}
           style={{
             position: "absolute",
             left: `max(0.25rem, calc(${marginX}% - 2.5rem))`,
             top: "50%",
             transform: "translateY(-50%)",
-            filter: `drop-shadow(0 0 6px ${highlightColor}40)`,
+            filter: preview ? undefined : `drop-shadow(0 0 6px ${highlightColor}40)`,
           }}
         >
           <svg
@@ -436,43 +456,50 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
           </svg>
         </div>
         {/* Guide line — horizontal rule at reading position */}
-        <div
-          style={{
-            position: "absolute",
-            left: `calc(${marginX}% + 1rem)`,
-            right: `calc(${marginX}% + 1rem)`,
-            height: "2px",
-            borderRadius: "1px",
-            background: `linear-gradient(to right, ${highlightColor}30, ${highlightColor}12 40%, transparent 80%)`,
-          }}
-        />
+        {!preview && (
+          <div
+            style={{
+              position: "absolute",
+              left: `calc(${marginX}% + 1rem)`,
+              right: `calc(${marginX}% + 1rem)`,
+              height: "2px",
+              borderRadius: "1px",
+              background: `linear-gradient(to right, ${highlightColor}30, ${highlightColor}12 40%, transparent 80%)`,
+            }}
+          />
+        )}
       </div>
 
-      {/* ───── Cinema focus mask — top fade ───── */}
-      <div
-        className={`pointer-events-none fixed left-0 right-0 z-[5] ${flipVertical ? "bottom-0" : "top-0"}`}
-        style={{
-          height: preview ? "14%" : "28%",
-          background: flipVertical
-            ? `linear-gradient(to top, ${bgColor} 0%, ${bgColor}e6 20%, ${bgColor}99 50%, ${bgColor}33 75%, transparent 100%)`
-            : `linear-gradient(to bottom, ${bgColor} 0%, ${bgColor}e6 20%, ${bgColor}99 50%, ${bgColor}33 75%, transparent 100%)`,
-        }}
-      />
-      {/* ───── Cinema focus mask — bottom fade ───── */}
-      <div
-        className={`pointer-events-none fixed left-0 right-0 z-[5] ${flipVertical ? "top-0" : "bottom-0"}`}
-        style={{
-          height: "35%",
-          background: flipVertical
-            ? `linear-gradient(to bottom, ${bgColor} 0%, ${bgColor}f2 15%, ${bgColor}b3 40%, ${bgColor}66 60%, ${bgColor}1a 85%, transparent 100%)`
-            : `linear-gradient(to top, ${bgColor} 0%, ${bgColor}f2 15%, ${bgColor}b3 40%, ${bgColor}66 60%, ${bgColor}1a 85%, transparent 100%)`,
-        }}
-      />
+      {!preview && (
+        <>
+          {/* ───── Cinema focus mask — top fade ───── */}
+          <div
+            className={`pointer-events-none fixed left-0 right-0 z-[5] ${flipVertical ? "bottom-0" : "top-0"}`}
+            style={{
+              height: "28%",
+              background: flipVertical
+                ? `linear-gradient(to top, ${bgColor} 0%, ${bgColor}e6 20%, ${bgColor}99 50%, ${bgColor}33 75%, transparent 100%)`
+                : `linear-gradient(to bottom, ${bgColor} 0%, ${bgColor}e6 20%, ${bgColor}99 50%, ${bgColor}33 75%, transparent 100%)`,
+            }}
+          />
+          {/* ───── Cinema focus mask — bottom fade ───── */}
+          <div
+            className={`pointer-events-none fixed left-0 right-0 z-[5] ${flipVertical ? "top-0" : "bottom-0"}`}
+            style={{
+              height: "35%",
+              background: flipVertical
+                ? `linear-gradient(to bottom, ${bgColor} 0%, ${bgColor}f2 15%, ${bgColor}b3 40%, ${bgColor}66 60%, ${bgColor}1a 85%, transparent 100%)`
+                : `linear-gradient(to top, ${bgColor} 0%, ${bgColor}f2 15%, ${bgColor}b3 40%, ${bgColor}66 60%, ${bgColor}1a 85%, transparent 100%)`,
+            }}
+          />
+        </>
+      )}
 
       {/* ───── Scrolling text ───── */}
       <div
         ref={containerRef}
-        className="teleprompter-scroll absolute inset-0 overflow-y-auto overflow-x-hidden"
+        className={`absolute inset-0 ${preview ? "overflow-hidden transition-opacity duration-500" : "teleprompter-scroll overflow-y-auto overflow-x-hidden"}`}
+        style={preview ? { opacity: measured ? 1 : 0, maskImage: "linear-gradient(transparent 9%, #000 24%, #000 44%, transparent 63%)" } : undefined}
       >
         <div style={{ height: "33%" }} />
 
@@ -498,6 +525,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
               textColor={textColor}
               highlightColor={highlightColor}
               textAlign={textAlign}
+              plain={preview}
               onJump={jumpToLine}
             />
           ))}
@@ -518,34 +546,36 @@ export function Teleprompter({ content, settings, updateSettings, onExit }: Tele
       />
 
       {/* ───── Timer display ───── */}
-      <div
-        className={`fixed right-2 top-2 z-20 flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[10px] backdrop-blur-sm transition-all duration-500 sm:right-4 sm:top-3 sm:px-2.5 sm:text-xs ${
-          controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
-        } ${theme.timerBg}`}
-        style={{
-          ...(mirrorMode || flipVertical
-            ? {
-                transform: [
-                  mirrorMode ? "scaleX(-1)" : "",
-                  flipVertical ? "scaleY(-1)" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" "),
-              }
-            : {}),
-        }}
-      >
-        <Timer size={11} className="hidden sm:block" />
-        <span>{formatTime(elapsedSeconds)}</span>
-        {estimatedRemaining !== null && (
-          <>
-            <span className={`hidden sm:inline ${theme.muted}`}>/</span>
-            <span className={`hidden sm:inline ${theme.subtle}`}>
-              -{formatTime(estimatedRemaining)}
-            </span>
-          </>
-        )}
-      </div>
+      {!preview && (
+        <div
+          className={`fixed right-2 top-2 z-20 flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[10px] backdrop-blur-sm transition-all duration-500 sm:right-4 sm:top-3 sm:px-2.5 sm:text-xs ${
+            controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+          } ${theme.timerBg}`}
+          style={{
+            ...(mirrorMode || flipVertical
+              ? {
+                  transform: [
+                    mirrorMode ? "scaleX(-1)" : "",
+                    flipVertical ? "scaleY(-1)" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" "),
+                }
+              : {}),
+          }}
+        >
+          <Timer size={11} className="hidden sm:block" />
+          <span>{formatTime(elapsedSeconds)}</span>
+          {estimatedRemaining !== null && (
+            <>
+              <span className={`hidden sm:inline ${theme.muted}`}>/</span>
+              <span className={`hidden sm:inline ${theme.subtle}`}>
+                -{formatTime(estimatedRemaining)}
+              </span>
+            </>
+          )}
+        </div>
+      )}
 
       {/* ───── Controls bar ───── */}
       <ControlsBar

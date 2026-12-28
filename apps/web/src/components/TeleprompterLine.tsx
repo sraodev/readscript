@@ -15,6 +15,8 @@ interface TeleprompterLineProps {
   textColor: string;
   highlightColor: string;
   textAlign: TextAlign;
+  /** On the website: no glow, and the line being read ends with the red dot of the logo. */
+  plain: boolean;
   onJump: (i: number) => void;
 }
 
@@ -47,6 +49,7 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
       textColor,
       highlightColor,
       textAlign,
+      plain,
       onJump,
     },
     ref
@@ -60,7 +63,7 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
     return (
       <div
         ref={ref}
-        className={`relative cursor-pointer transition-[opacity,color,transform] duration-300 ${isActive ? "line-active" : ""}`}
+        className={`relative cursor-pointer transition-[opacity,color,transform] duration-300 ${isActive && !plain ? "line-active" : ""}`}
         onClick={(e) => {
           e.stopPropagation();
           onJump(index);
@@ -77,7 +80,7 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
           padding: heading ? "0.4em 0 0.2em" : "0.2em 0",
           color: isActive ? highlightColor : textColor,
           opacity,
-          textShadow: isActive
+          textShadow: isActive && !plain
             ? `0 0 30px ${highlightColor}50, 0 0 60px ${highlightColor}25, 0 0 100px ${highlightColor}10`
             : "none",
           transform: isActive ? "scale(1.02)" : "scale(1)",
@@ -91,7 +94,7 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
         }}
       >
         {/* Soft radial glow behind active line */}
-        {isActive && (
+        {isActive && !plain && (
           <div
             className="pointer-events-none absolute inset-0 -z-10"
             style={{
@@ -101,7 +104,14 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
             }}
           />
         )}
-        {displayLine(line)}
+        {plain && isActive && line.endsWith(".") ? (
+          <>
+            {displayLine(line).slice(0, -1)}
+            <span className="text-[#ef3934]">.</span>
+          </>
+        ) : (
+          displayLine(line)
+        )}
       </div>
     );
   }

@@ -4,11 +4,11 @@ import Link from "next/link";
 function Question({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="group border-b border-white/10">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-[#cecdd7] hover:text-white [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-white hover:text-[#c4b5fd] [&::-webkit-details-marker]:hidden">
         {title}
         <Plus aria-hidden size={16} className="shrink-0 text-[#a1a1aa] group-open:rotate-45" />
       </summary>
-      <div className="space-y-2 pb-5 leading-relaxed text-[#acabb8] [&_a]:text-[#c4b5fd] [&_a]:underline [&_a]:underline-offset-4">
+      <div className="space-y-2 pb-5 leading-relaxed text-[#b7b8c1] [&_a]:text-[#c4b5fd] [&_a]:underline [&_a]:underline-offset-4">
         {children}
       </div>
     </details>
@@ -17,7 +17,7 @@ function Question({ title, children }: { title: string; children: React.ReactNod
 
 export function Questions() {
   return (
-    <section aria-label="Frequently asked questions" className="w-full max-w-[640px] border-t border-white/10 text-sm sm:mt-2">
+    <section aria-label="Frequently asked questions" className="mx-auto my-[clamp(56px,8vw,96px)] w-[calc(100%-2rem)] max-w-[640px] border-t border-white/10 text-sm">
       <Question title="How is the Mac app different?">
         <p>
           The web app scrolls at a speed you set. The Mac app can follow your voice,

@@ -210,8 +210,8 @@ body {
 /* The guides in docs/user, shown on the Help and Privacy pages */
 .guide { line-height: 1.7; color: #b7b8c1; }
 .guide > * { margin-top: 1rem; }
-.guide h3 { margin-top: 2.25rem; scroll-margin-top: 2rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
-.guide strong { font-weight: 600; color: #fff; }
+.guide h3 { margin-top: 2.25rem; scroll-margin-top: 2rem; font-size: 1.125rem; font-weight: 500; color: #fff; }
+.guide strong { font-weight: 500; color: #fff; }
 .guide code { font-family: var(--font-mono); font-size: 0.9em; }
 .guide a { color: #c4b5fd; text-decoration: underline; text-underline-offset: 4px; }
 .guide a:hover { color: #fff; }

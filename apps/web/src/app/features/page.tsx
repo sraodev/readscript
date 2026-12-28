@@ -19,11 +19,11 @@ const FEATURES = [
     // What the app does with this sentence at this width.
     picture: (
       <div role="img" aria-label="One long paragraph, split into three short lines at the comma and the full stops" className={PANEL}>
-        <p className="max-w-[340px] text-xs leading-relaxed text-[#85858e]">
+        <p className="max-w-[340px] text-xs leading-relaxed text-[#a1a1aa]">
           By the time I reached the river, the bakeries were opening. I bought a loaf for breakfast.
         </p>
         <div className="my-4 h-px w-full max-w-[340px] bg-white/15" />
-        <p className="text-lg leading-[1.7] text-[#85858e] sm:text-xl sm:leading-[1.7]">
+        <p className="text-lg leading-[1.7] text-[#a1a1aa] sm:text-xl sm:leading-[1.7]">
           By the time I reached the river,
           <br />
           <span className="font-medium text-white">the bakeries were opening.</span>
@@ -44,10 +44,10 @@ const FEATURES = [
         <div className="w-full max-w-[380px] rounded-b-[26px] bg-black px-4 pt-3 pb-6">
           <div className="mx-auto mb-5 size-2 rounded-full border border-white/15 bg-[#1d1d1f]" />
           <p className="text-lg leading-[1.7] sm:text-xl sm:leading-[1.7]">
-            <span className="text-[#85858e]">So I walked </span>
+            <span className="text-[#a1a1aa]">So I walked </span>
             <span className="font-medium text-white">across the city.</span>
           </p>
-          <p className="text-base text-[#85858e]">By the time I reached the river,</p>
+          <p className="text-base text-[#a1a1aa]">By the time I reached the river,</p>
         </div>
       </div>
     ),
@@ -59,7 +59,7 @@ const FEATURES = [
       <div role="img" aria-label="A line of script, and the same line mirrored" className={PANEL}>
         <p className="-scale-x-100 text-xl font-medium sm:text-2xl">So I walked across the city.</p>
         <div className="my-5 h-px w-full max-w-[340px] bg-white/15" />
-        <p className="text-xl text-[#85858e] sm:text-2xl">So I walked across the city.</p>
+        <p className="text-xl text-[#a1a1aa] sm:text-2xl">So I walked across the city.</p>
       </div>
     ),
   },
@@ -67,7 +67,7 @@ const FEATURES = [
     name: "Opens the script you have",
     text: "Drop in a file, paste a Google Docs link, or paste the text. Leftover formatting is cleaned up.",
     picture: (
-      <ul className={`${PANEL} divide-y divide-white/10 text-[15px] text-[#cecdd7]`}>
+      <ul className={`${PANEL} divide-y divide-white/10 text-[15px] text-[#b7b8c1]`}>
         {["PDF", "Word (.docx)", "Text", "Markdown", "Google Docs link"].map((kind) => (
           <li key={kind} className="w-full max-w-[340px] py-2">
             {kind}
@@ -115,7 +115,7 @@ export default function FeaturesPage() {
         {FEATURES.map(({ name, text, picture }) => (
           <section key={name}>
             {picture}
-            <h2 className="mt-5 text-xl font-semibold tracking-[-0.02em]">{name}</h2>
+            <h2 className="mt-5 text-xl font-medium">{name}</h2>
             <p className="mt-1.5 max-w-[420px] leading-relaxed text-[#b7b8c1]">{text}</p>
           </section>
         ))}
@@ -144,7 +144,7 @@ export default function FeaturesPage() {
           <tbody>
             {COMPARED.map(({ does, web, mac }) => (
               <tr key={does} className="border-b border-white/10">
-                <th scope="row" className="py-3 pr-4 text-left font-normal text-[#cecdd7]">
+                <th scope="row" className="py-3 pr-4 text-left font-normal text-[#b7b8c1]">
                   {does}
                 </th>
                 <Has it={web} />

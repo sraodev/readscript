@@ -21,20 +21,19 @@ interface SiteShellProps {
 
 /** The menu above and the footer below every page of the website. */
 export function SiteShell({ path, children }: SiteShellProps) {
-  // The home page shows the name and the button at full size, so its menu has only the links.
+  // On the home page the menu lies over the reader, which fills the screen and has its own button below.
+  // Where the links would not fit beside the logo, only the footer has them.
   const home = path === "/";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#07070a] font-sans text-white">
-      <header className={`${COLUMN} flex flex-wrap items-center gap-x-8 pt-3 sm:h-16 sm:pt-0 ${home ? "justify-center" : "justify-between"}`}>
-        {!home && (
-          <Link href="/" aria-label="ReadScript home" className="flex h-11 items-center">
-            <ReadScriptLogo compact />
-          </Link>
-        )}
+    <div className="relative flex min-h-dvh flex-col bg-[#07070a] font-sans text-white">
+      <header className={`${home ? "absolute inset-x-0 top-0 z-30 px-4 sm:px-6" : COLUMN} flex flex-wrap items-center justify-between gap-x-8 pt-3 sm:h-16 sm:pt-0`}>
+        <Link href="/" aria-label="ReadScript home" className="flex h-11 items-center">
+          <ReadScriptLogo compact />
+        </Link>
         <nav
           aria-label="Main"
-          className={`flex gap-x-7 text-sm text-[#b7b8c1] ${home ? "" : "order-last w-full sm:order-none sm:mr-auto sm:w-auto"}`}
+          className={`flex text-sm text-[#b7b8c1] ${home ? "gap-x-5 max-[359px]:hidden sm:gap-x-7" : "order-last w-full gap-x-7 sm:order-none sm:mr-auto sm:w-auto"}`}
         >
           {PAGES.map(({ href, label }) => (
             <Link key={href} href={href} aria-current={href === path ? "page" : undefined} className={PAGE_LINK}>
@@ -82,7 +81,7 @@ export function SitePage({ path, title, intro, children }: SitePageProps) {
   return (
     <SiteShell path={path}>
       <main className={`${COLUMN} flex-1 pt-[clamp(36px,6vw,72px)] pb-[clamp(64px,9vw,112px)]`}>
-        <h1 className="text-[clamp(38px,6vw,60px)] leading-[1.05] font-bold tracking-[-0.05em] text-balance">{title}</h1>
+        <h1 className="text-[clamp(38px,6vw,60px)] leading-[1.05] font-medium tracking-[-0.04em] text-balance">{title}</h1>
         {intro && <p className="mt-4 max-w-[600px] text-lg leading-relaxed text-pretty text-[#b7b8c1]">{intro}</p>}
         {children}
       </main>
