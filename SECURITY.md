@@ -21,7 +21,7 @@ Do not post the details of a security problem in a public issue. Use **Security 
 - A separate Swift helper listens for **Follow my voice**. The screens may use the camera and microphone only while a script is up and **Record video** is on.
 - AI apps can reach the scripts only after you turn on **Let AI apps use my scripts**. They start the Swift helper, which talks to the app through a socket file that only your user account can open. This does not use the network.
 - AI apps can list, read, write and start scripts. They cannot delete them.
-- **Remote control from a phone** is off until you turn it on. The app then answers on port 7368 to devices on the same network. They need the code from Settings, which is new each time the app opens. The remote can start, pause and steer the script. It cannot read, change or list scripts.
+- **Remote control from a phone** is off until you turn it on. After its code has been shown in Settings, the app answers on port 7368 to devices on the same local network that have the code. The code is new each time the app opens. The remote can start, pause and steer the script. It cannot read, change or list scripts, and it cannot turn the camera on.
 - Speech is recognised on the Mac when it supports the language. Otherwise macOS sends the audio to Apple.
 
 ## Known limits
@@ -30,4 +30,5 @@ Do not post the details of a security problem in a public issue. Use **Security 
 - For the same reason the app turns off macOS library validation, which Electron needs without a certificate.
 - The content security policy allows inline scripts, because the exported screens start from them.
 - The phone remote uses plain HTTP. Someone who can read the traffic on your Wi-Fi could copy the code and use the remote until ReadScript closes. Keep it off on networks you do not trust.
+- **Hide the Island from screen sharing** asks macOS to leave the window out. An app can capture the screen in a way that ignores this. Do not rely on it for secrets.
 - The Mac app does not update itself.

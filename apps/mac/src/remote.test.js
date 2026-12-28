@@ -6,18 +6,23 @@ const { localAddress, serveRemote } = require('./remote');
 
 const TOKEN = 'a'.repeat(32);
 let commands;
+let refuse;
 let remote;
 let base;
 
 beforeEach(async () => {
   commands = [];
+  refuse = false;
   remote = await serveRemote({
     token: TOKEN,
     // Only this Mac, so the tests are never reachable from the network.
     host: '127.0.0.1',
     port: 0,
     getPhase: () => 'paused',
-    onCommand: (command) => commands.push(command),
+    onCommand: (command) => {
+      commands.push(command);
+      return !refuse;
+    },
   });
   base = `http://127.0.0.1:${remote.port}`;
 });
@@ -57,6 +62,11 @@ test('only the known commands are passed on', async () => {
   const huge = await fetch(`${base}/command`, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}` }, body: 'x'.repeat(5000) }).catch(() => ({ status: 413 }));
   assert.equal(huge.status, 413);
   assert.deepEqual(commands, []);
+});
+
+test('a command the app refuses is reported to the phone', async () => {
+  refuse = true;
+  assert.equal((await send('toggle')).status, 409);
 });
 
 test('anything else is not found', async () => {

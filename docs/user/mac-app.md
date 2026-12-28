@@ -61,7 +61,9 @@ In full screen and on glass you can also use these.
 1. Press ⌘, for Settings and turn on **Remote control from a phone**. macOS may ask whether ReadScript can accept incoming connections. The remote needs that.
 2. Scan the code with your phone's camera. The phone has to be on the same Wi-Fi as the Mac.
 
-The page starts and pauses the script, changes the speed and jumps between sections. It never shows your scripts. The code changes each time ReadScript opens, so scan it again then.
+The page starts and pauses the script, changes the speed and jumps between sections. It never shows your scripts. The code changes each time ReadScript opens, so open Settings and scan it again then.
+
+With **Record video** on, press **Start** on the Mac first. A phone cannot turn the camera on.
 
 ## Settings
 
@@ -71,4 +73,4 @@ You can also choose the text and background colours for full screen and glass, a
 
 **Let AI apps use my scripts** connects ReadScript to [Claude and other agents](./ai-apps.md).
 
-**Hide the Island from screen sharing** is on from the start. The Island is then left out of screen sharing, recordings and screenshots. Try it in a test call first, because an app can capture the screen in its own way. Full screen and glass are not hidden.
+**Hide the Island from screen sharing** is on from the start. ReadScript then asks macOS to leave the Island out of screen sharing, recordings and screenshots. Not every app respects that, so try it in a test call first. Full screen and glass are not hidden.

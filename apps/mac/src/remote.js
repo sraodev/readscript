@@ -42,8 +42,9 @@ async function readCommand(request) {
 /**
  * Lets a phone on the same network start, pause and steer the script. It never gets the text of a script.
  * Whoever knows `token` may use it, so it travels in the part of the address that browsers do not send.
+ * `onCommand` returns false to refuse a command.
  */
-function serveRemote({ token, host = '0.0.0.0', port, getPhase, onCommand }) {
+function serveRemote({ token, host, port, getPhase, onCommand }) {
   const server = http.createServer(async (request, response) => {
     const reply = (status, headers = {}, body) => response.writeHead(status, headers).end(body);
     const route = `${request.method} ${request.url}`;
@@ -55,8 +56,7 @@ function serveRemote({ token, host = '0.0.0.0', port, getPhase, onCommand }) {
     if (route === 'POST /command') {
       const { command, status } = await readCommand(request);
       if (status) return reply(status, { Connection: 'close' });
-      onCommand(command);
-      return reply(204);
+      return reply(onCommand(command) === false ? 409 : 204);
     }
     return reply(404);
   });

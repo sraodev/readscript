@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 const WAYS = [
-  { name: "Island", text: "Opens from the camera notch, above your other apps, and stays out of your shared screen. On a Mac without a notch it sits at the top of the screen." },
+  { name: "Island", text: "Opens from the camera notch, above your other apps. It can hide from screen sharing, if the app you share with respects that. On a Mac without a notch it sits at the top of the screen." },
   { name: "Full screen", text: "Fills the display with large lines." },
   { name: "Glass teleprompter", text: "Fills the display with mirrored text, so it reads the right way round in the glass." },
 ];

@@ -195,36 +195,46 @@ async function answerAiApp(request) {
 
 // ---- Remote control from a phone ----
 
-/** Turns the remote on or off to match the settings. Each time it is turned on, only a new link works. */
-function updateRemote() {
-  if (settings.get().remote === !!remote) return;
-  if (remote) {
-    remote.server.then((server) => server.close(), () => {});
-    remote = null;
-    return;
-  }
-  const token = crypto.randomBytes(16).toString('hex');
-  const server = serveRemote({
-    token,
-    port: REMOTE_PORT,
-    getPhase: () => sessionPhase,
-    onCommand: (command) => (command === 'toggle' ? toggleSession() : commandSession(command)),
-  });
-  server.catch((error) => console.error('Could not start the remote:', error.message));
-  remote = { token, server };
+function stopRemote() {
+  remote?.server.then((server) => server.close(), () => {});
+  remote = null;
 }
 
+function commandFromPhone(command) {
+  if (command !== 'toggle') return commandSession(command);
+  // Someone who copied the code from the Wi-Fi must not be able to turn the camera on.
+  if (!sessionWindow && settings.get().record) return false;
+  return toggleSession();
+}
+
+/**
+ * The link for the phone. The remote starts here, when its code is first shown, so nothing listens before that.
+ * It listens on the local network only, and starts again with a new code when this Mac's address has changed.
+ */
 async function remoteLink() {
-  if (!remote) return { problem: 'The remote is off.' };
-  const { token, server } = remote;
+  if (!settings.get().remote) return { problem: 'The remote is off.' };
   const address = localAddress();
   if (!address) return { problem: 'Connect this Mac to a network first, then turn this on again.' };
+  if (remote?.address !== address) {
+    stopRemote();
+    const token = crypto.randomBytes(16).toString('hex');
+    const server = serveRemote({
+      token,
+      host: address,
+      port: REMOTE_PORT,
+      getPhase: () => sessionPhase,
+      onCommand: commandFromPhone,
+    });
+    remote = { address, token, server };
+  }
+  const { token, server } = remote;
   try {
     const { port } = await server;
     const link = `http://${address}:${port}/#${token}`;
     return { link, picture: await drawQrCode(HELPER, link) };
   } catch (error) {
-    console.error('Could not show the remote:', error.message);
+    console.error('Could not start the remote:', error.message);
+    stopRemote();
     return { problem: 'The remote could not be started. Turn it off and on again.' };
   }
 }
@@ -448,7 +458,7 @@ function handleMessages() {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send('settings:changed', next);
     if (sessionWindow && sessionIsland) sessionWindow.setContentProtection(next.hideIsland);
     registerSessionShortcuts();
-    updateRemote();
+    if (!next.remote) stopRemote();
   });
 
   ipcMain.handle('login-item:get', () => app.getLoginItemSettings().openAtLogin);
@@ -560,7 +570,6 @@ if (!app.requestSingleInstanceLock()) {
       allow(permission === 'media' && settings.get().record && contents === sessionWindow?.webContents),
     );
     handleMessages();
-    updateRemote();
     await refreshNotches();
     screen.on('display-added', refreshNotches);
     screen.on('display-removed', refreshNotches);

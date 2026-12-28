@@ -139,6 +139,9 @@ export function SettingsView() {
           onChange={(hideIsland) => setSettings({ hideIsland })}
         />
       </Row>
+      {settings.hideIsland && (
+        <p className={`-mt-1 mb-2 ${NOTE}`}>Not every app respects this, so try it in a test call first. Full screen and glass stay visible.</p>
+      )}
       <Row label="Open at login">
         <Toggle
           label="Open at login"

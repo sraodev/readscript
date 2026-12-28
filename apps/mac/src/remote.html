@@ -38,6 +38,7 @@
   const headers = { Authorization: `Bearer ${location.hash.slice(1)}` };
   const say = (text) => { document.getElementById('status').textContent = text; };
   const label = document.querySelector('#toggle span');
+  let keepMessageUntil = 0;
 
   async function refresh() {
     try {
@@ -47,7 +48,7 @@
       const running = phase === 'reading' || phase === 'countdown';
       label.textContent = running ? 'Pause' : 'Start';
       for (const button of document.querySelectorAll('div button')) button.disabled = phase === null;
-      say('');
+      if (Date.now() > keepMessageUntil) say('');
     } catch {
       say('ReadScript can’t be reached. Is this phone on the same Wi-Fi as the Mac?');
     }
@@ -56,7 +57,13 @@
   document.addEventListener('click', async ({ target }) => {
     const button = target.closest('button');
     if (!button) return;
-    await fetch('/command', { method: 'POST', headers, body: JSON.stringify({ command: button.dataset.command }) }).catch(() => {});
+    const response = await fetch('/command', {
+      method: 'POST', headers, body: JSON.stringify({ command: button.dataset.command }),
+    }).catch(() => null);
+    if (response?.status === 409) {
+      keepMessageUntil = Date.now() + 6000;
+      say('Record video is on. Press Start on the Mac first, because a phone can’t turn the camera on.');
+    }
     setTimeout(refresh, 150);
   });
   setInterval(refresh, 1000);
