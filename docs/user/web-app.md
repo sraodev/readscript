@@ -25,4 +25,4 @@ Press **Start** to read. The web app scrolls at the speed you set and does not l
 
 ## Keep a copy
 
-Scripts are saved in the browser you wrote them in. Another browser or computer cannot see them, and clearing the site's data deletes them. Use **Export as .txt** at the top of the editor to keep a copy.
+Scripts are saved as you type, in the browser you wrote them in. Another browser or computer cannot see them, and clearing the site's data deletes them. Use **Export as .txt** at the top of the editor to keep a copy.

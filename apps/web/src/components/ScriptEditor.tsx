@@ -2,7 +2,6 @@
 
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { useAppStore } from "@/store";
-import type { Script } from "@/store";
 import { htmlToCleanText, importDocument, importGoogleDoc } from "@/lib/document-importer";
 import { Sidebar } from "@/components/editor/Sidebar";
 import { EditorTopBar } from "@/components/editor/EditorTopBar";
@@ -22,11 +21,8 @@ interface ScriptEditorProps {
 }
 
 export default function ScriptEditor({ onStart }: ScriptEditorProps) {
-  const { scripts, activeScriptId, addScript, updateScript, setActiveScript, deleteScript } = useAppStore();
-
-  const activeScript = scripts.find((s) => s.id === activeScriptId);
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const { scripts, activeScriptId, editActiveScript, importScript, setActiveScript, deleteScript } = useAppStore();
+  const { title, content } = scripts.find((s) => s.id === activeScriptId) ?? { title: "", content: "" };
 
   // The sidebar starts open where there is room for it, until the reader opens or closes it.
   const isWide = useSyncExternalStore(watchScreenWidth, () => window.matchMedia(WIDE_SCREEN).matches, () => true);
@@ -42,48 +38,20 @@ export default function ScriptEditor({ onStart }: ScriptEditorProps) {
   const [docUrl, setDocUrl] = useState("");
   const [urlError, setUrlError] = useState("");
 
-  // Fill the editor when the active script changes, for example once the saved scripts have loaded.
-  const [shownScript, setShownScript] = useState<Script | undefined>(undefined);
-  if (activeScript && activeScript !== shownScript) {
-    setShownScript(activeScript);
-    setTitle(activeScript.title);
-    setContent(activeScript.content);
-  }
-
   const handleStart = () => {
     if (!content.trim() || exiting) return;
-    if (activeScriptId && activeScript) {
-      updateScript(activeScriptId, { title: title || "Untitled", content });
-    } else {
-      addScript(title || "Untitled", content);
-    }
     setExiting(true);
     setTimeout(() => onStart(), 250);
   };
 
   const loadScript = (id: string) => {
-    const script = scripts.find((s) => s.id === id);
-    if (script) {
-      setActiveScript(id);
-      setTitle(script.title);
-      setContent(script.content);
-      if (window.innerWidth < 768) setSidebarOpen(false);
-    }
+    setActiveScript(id);
+    if (window.innerWidth < 768) setSidebarOpen(false);
   };
 
   const handleNew = () => {
     setActiveScript(null);
-    setTitle("");
-    setContent("");
     if (window.innerWidth < 768) setSidebarOpen(false);
-  };
-
-  const handleDelete = (id: string) => {
-    deleteScript(id);
-    if (id === activeScriptId) {
-      setTitle("");
-      setContent("");
-    }
   };
 
   const handlePaste = useCallback(
@@ -96,11 +64,10 @@ export default function ScriptEditor({ onStart }: ScriptEditorProps) {
         const textarea = e.currentTarget;
         const start = textarea.selectionStart;
         const end = textarea.selectionEnd;
-        const newContent = content.slice(0, start) + cleaned + content.slice(end);
-        setContent(newContent);
+        editActiveScript({ content: content.slice(0, start) + cleaned + content.slice(end) });
       }
     },
-    [content]
+    [content, editActiveScript]
   );
 
   const handleExport = () => {
@@ -119,14 +86,13 @@ export default function ScriptEditor({ onStart }: ScriptEditorProps) {
     setImporting(true);
     try {
       const result = await importDocument(file);
-      setTitle(result.title);
-      setContent(result.content);
+      importScript(result.title, result.content);
     } catch (err) {
       alert(`Import failed: ${err instanceof Error ? err.message : "Unknown error"}`);
     } finally {
       setImporting(false);
     }
-  }, []);
+  }, [importScript]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -143,8 +109,7 @@ export default function ScriptEditor({ onStart }: ScriptEditorProps) {
     setImporting(true);
     try {
       const result = await importGoogleDoc(docUrl.trim());
-      setTitle(result.title);
-      setContent(result.content);
+      importScript(result.title, result.content);
       setDocUrl("");
       setShowGoogleDocs(false);
     } catch (err) {
@@ -160,22 +125,22 @@ export default function ScriptEditor({ onStart }: ScriptEditorProps) {
     const start = ta.selectionStart;
     const end = ta.selectionEnd;
     const prefix = "# ";
-    const newContent = content.slice(0, start) + prefix + content.slice(start, end) + content.slice(end);
-    setContent(newContent);
+    editActiveScript({ content: content.slice(0, start) + prefix + content.slice(start) });
     requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(start + prefix.length, end + prefix.length); });
   };
 
   const numberLines = () => {
     const lines = content.split("\n");
     const numbered = lines.map((l, i) => (l.trim() ? `${i + 1}. ${l}` : l)).join("\n");
-    setContent(numbered);
+    editActiveScript({ content: numbered });
   };
 
-  const clearAll = () => { setContent(""); setTitle(""); };
+  const clearAll = () => {
+    if (window.confirm(`Delete "${title || "Untitled"}"? You can't undo this.`)) editActiveScript({ title: "", content: "" });
+  };
 
   const loadSample = () => {
-    setTitle("Welcome Speech — Demo");
-    setContent(`Good evening, everyone. Thank you for being here tonight.
+    importScript("Welcome Speech — Demo", `Good evening, everyone. Thank you for being here tonight.
 
 I want to talk about what happens before you speak. The hours of rehearsal. The index cards you never use. The laptop balanced on a stack of books.
 
@@ -218,7 +183,7 @@ That's the difference. That's ReadScript.`);
         onClose={() => setSidebarOpen(false)}
         onLoadScript={loadScript}
         onNew={handleNew}
-        onDelete={handleDelete}
+        onDelete={deleteScript}
       />
 
       <main className="relative flex min-w-0 flex-1 flex-col">
@@ -250,7 +215,7 @@ That's the difference. That's ReadScript.`);
             <input
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => editActiveScript({ title: e.target.value })}
               placeholder="Untitled script"
               className="mb-4 w-full bg-transparent text-2xl font-extrabold tracking-tight text-white placeholder-white/15 outline-none sm:mb-5 sm:text-3xl md:text-4xl lg:text-5xl"
             />
@@ -272,7 +237,7 @@ That's the difference. That's ReadScript.`);
 
             <textarea
               value={content}
-              onChange={(e) => setContent(e.target.value)}
+              onChange={(e) => editActiveScript({ content: e.target.value })}
               onPaste={handlePaste}
               placeholder={hasContent ? "" : "Begin your script here..."}
               className="editor-scroll min-h-[45vh] w-full resize-none bg-transparent text-[15px] leading-[1.9] text-white/90 placeholder-white/15 outline-none sm:min-h-[50vh] sm:text-[17px] md:text-[18px] md:leading-[2]"

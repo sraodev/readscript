@@ -102,7 +102,7 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
                           isActive ? "text-white/90" : "text-white/50 group-hover:text-white/75"
                         }`}
                       >
-                        {s.title}
+                        {s.title || "Untitled"}
                       </div>
                       <div className={`mt-0.5 truncate text-[11px] transition-colors duration-150 ${isActive ? "text-white/25" : "text-white/15 group-hover:text-white/25"}`}>
                         {timeAgo}
