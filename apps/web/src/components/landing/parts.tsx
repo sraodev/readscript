@@ -5,6 +5,12 @@ export const WEB_APP = "/app";
 // Always the newest release. The installer is published under the same file name each time.
 export const MAC_DOWNLOAD = "https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg";
 
+/** The one white button of a page. */
+export const MAIN_BUTTON = "flex h-11 items-center rounded-full bg-white px-5 text-sm font-semibold whitespace-nowrap text-[#101114] hover:bg-[#e9e9ec]";
+
+/** Every other button: a glass capsule. */
+export const PILL = "glass-button h-11 gap-2 px-5 text-sm font-medium whitespace-nowrap";
+
 /** A link inside a sentence. */
 export const TEXT_LINK = "text-[#c4b5fd] underline underline-offset-4 hover:text-white";
 

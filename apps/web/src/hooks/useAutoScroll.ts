@@ -2,6 +2,12 @@
 
 import { useEffect } from "react";
 
+/** The line at the reading marker, a third of the way down. */
+export function lineAtMarker(container: HTMLElement, lines: (HTMLElement | null)[]): number {
+  const markerY = container.scrollTop + container.clientHeight * 0.33;
+  return Math.max(0, lines.findLastIndex((line) => line && line.offsetTop <= markerY));
+}
+
 interface UseAutoScrollOptions {
   isPlaying: boolean;
   isSuspended: boolean;
@@ -60,17 +66,7 @@ export function useAutoScroll({
     };
 
     const updateLine = () => {
-      const container = containerRef.current;
-      if (!container) return;
-      const markerY = container.scrollTop + container.clientHeight * 0.33;
-      for (let i = lineRefs.current.length - 1; i >= 0; i--) {
-        const el = lineRefs.current[i];
-        if (el && el.offsetTop <= markerY) {
-          onLineChange(i);
-          return;
-        }
-      }
-      onLineChange(0);
+      if (containerRef.current) onLineChange(lineAtMarker(containerRef.current, lineRefs.current));
     };
 
     let frame = requestAnimationFrame(tick);

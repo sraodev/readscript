@@ -49,12 +49,12 @@ export function SiteShell({ path, children }: SiteShellProps) {
                 <Github aria-hidden size={16} />
                 GitHub
               </a>
-              <Link href={WEB_APP} className="glass flex h-9 items-center rounded-[10px] px-3.5 font-medium">
+              <Link href={WEB_APP} className="glass-button h-9 px-4 font-medium">
                 Open web app
               </Link>
             </div>
           ) : (
-            <Link href={WEB_APP} className="flex h-9 items-center rounded-[9px] bg-white px-3.5 text-sm font-semibold text-[#101114] hover:bg-[#f0ecff]">
+            <Link href={WEB_APP} className="glass-button h-9 px-4 text-sm font-medium">
               Open web app
             </Link>
           )}

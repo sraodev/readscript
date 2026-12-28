@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
+import type { ReactNode } from "react";
 import { isHeading, displayLine } from "@/lib/teleprompter-utils";
 import type { TextAlign } from "@/store";
 
@@ -8,15 +9,16 @@ interface TeleprompterLineProps {
   line: string;
   index: number;
   currentLine: number;
-  fontSize: number;
   lineHeight: number;
   fontWeight: number;
   fontFamily: string;
   textColor: string;
   highlightColor: string;
   textAlign: TextAlign;
-  /** On the website: no glow, and the line being read ends with the red dot of the logo. */
+  /** On the website: no glow, and lighter headings. */
   plain: boolean;
+  /** Draws the words. Gets how many lines away this one is: 0 is being read, below 0 has been. */
+  render?: (line: string, ahead: number) => ReactNode;
   onJump: (i: number) => void;
 }
 
@@ -42,7 +44,6 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
       line,
       index,
       currentLine,
-      fontSize,
       lineHeight,
       fontWeight,
       fontFamily,
@@ -50,6 +51,7 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
       highlightColor,
       textAlign,
       plain,
+      render,
       onJump,
     },
     ref
@@ -69,11 +71,12 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
           onJump(index);
         }}
         style={{
-          fontSize: heading ? `${fontSize * 1.15}px` : `${fontSize}px`,
+          // The size is set once, around all the lines.
+          fontSize: heading ? "1.15em" : "1em",
           lineHeight,
           fontWeight: isActive
             ? Math.min(fontWeight + 100, 900)
-            : heading
+            : heading && !plain
               ? 700
               : fontWeight,
           fontFamily,
@@ -104,14 +107,7 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
             }}
           />
         )}
-        {plain && isActive && line.endsWith(".") ? (
-          <>
-            {displayLine(line).slice(0, -1)}
-            <span className="text-[#ef3934]">.</span>
-          </>
-        ) : (
-          displayLine(line)
-        )}
+        {render ? render(displayLine(line), index - currentLine) : displayLine(line)}
       </div>
     );
   }

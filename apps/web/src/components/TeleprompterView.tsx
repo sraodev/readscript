@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useAppStore } from "@/store";
 import type { Settings, TextAlign } from "@/store";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
+import { usePageScroll } from "@/hooks/usePageScroll";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { useAutoHideControls } from "@/hooks/useAutoHideControls";
 import { useSmartLines } from "@/hooks/useSmartLines";
@@ -19,6 +20,7 @@ import {
 } from "@/lib/teleprompter-utils";
 import SettingsDrawer from "./SettingsDrawer";
 import ControlsBar from "./ControlsBar";
+import GlassControls from "./GlassControls";
 import TeleprompterLine from "./TeleprompterLine";
 import { Timer } from "lucide-react";
 
@@ -47,9 +49,13 @@ interface TeleprompterProps {
   onExit?: () => void;
   /** Drawn behind the text. Gets the line being read, or null while paused. */
   backdrop?: (line: string | null) => ReactNode;
+  /** Draws a line in its own way. `ahead` is how many lines away it is: 0 is being read, below 0 has been. */
+  renderLine?: (line: string, ahead: number) => ReactNode;
+  /** The tall part of the page that the reader is pinned in. Scrolling through it moves the script. */
+  trackRef?: RefObject<HTMLElement | null>;
 }
 
-export function Teleprompter({ content, settings, updateSettings, onExit, backdrop }: TeleprompterProps) {
+export function Teleprompter({ content, settings, updateSettings, onExit, backdrop, renderLine, trackRef }: TeleprompterProps) {
   const preview = !onExit;
   const containerRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
@@ -88,7 +94,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
   // --- Smart line breaking: split paragraphs at natural speech pauses ---
   const rawLines = useMemo(() => parseLines(content), [content]);
   const displaySize = preview && viewport.width
-    ? Math.round(fontSize * Math.min(1.25, Math.max(0.47, viewport.width / 1440)))
+    ? Math.round(fontSize * Math.min(1.25, Math.max(0.44, viewport.width / 1440)))
     : fontSize;
   const lines = useSmartLines({
     width: viewport.width,
@@ -144,9 +150,16 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
     }
   }, []);
 
+  // Keeps the line in place when the page changes size. Not when the line changes: then the page is moving it.
+  const lineRead = useRef(0);
   useLayoutEffect(() => {
-    if (preview && !isPlaying) centerOnCue(currentLine);
-  }, [preview, isPlaying, currentLine, lines, viewport, lineHeight, centerOnCue]);
+    lineRead.current = currentLine;
+  }, [currentLine]);
+  useLayoutEffect(() => {
+    if (preview) centerOnCue(lineRead.current);
+  }, [preview, lines, viewport, lineHeight, centerOnCue]);
+
+  const pageProgress = usePageScroll({ trackRef, containerRef, lineRefs, onLineChange: setCurrentLine });
 
   const jumpToLine = useCallback((i: number) => {
     centerOnCue(i);
@@ -157,13 +170,19 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
 
   const handleScrollFinished = useCallback(() => {
     if (preview) {
-      jumpToLine(0);
+      // Starts again from where the page is, so there is always script left to scroll to.
+      const container = containerRef.current;
+      if (container && pageProgress.current > 0) {
+        container.scrollTop = pageProgress.current * (container.scrollHeight - container.clientHeight);
+      } else {
+        jumpToLine(0);
+      }
       setElapsedSeconds(0);
       return;
     }
     setIsPlaying(false);
     setIsFinished(true);
-  }, [preview, jumpToLine]);
+  }, [preview, jumpToLine, pageProgress]);
 
   useAutoScroll({
     isPlaying,
@@ -225,8 +244,10 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
       if (preview) {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         // The page keeps its own keys. Only Space reaches the reader from outside it, while it is on screen.
-        const inside = rootRef.current?.contains(e.target as Node);
-        if (!inside && (e.target !== document.body || e.key !== " " || window.scrollY > window.innerHeight / 2)) return;
+        const root = rootRef.current;
+        if (!root) return;
+        const onScreen = root.getBoundingClientRect().bottom > window.innerHeight / 2;
+        if (!root.contains(e.target as Node) && (e.target !== document.body || e.key !== " " || !onScreen)) return;
       }
       if (settingsOpen) {
         if (e.key === "Escape") setSettingsOpen(false);
@@ -332,6 +353,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
         : "text-center";
 
   const controlsVisible = (showControls || preview) && !countdownState.isActive;
+  const Controls = preview ? GlassControls : ControlsBar;
 
   return (
     <div className={preview ? "relative h-full [contain:paint]" : "fixed inset-0 z-50 animate-mode-enter"}>
@@ -498,10 +520,15 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
       {/* ───── Scrolling text ───── */}
       <div
         ref={containerRef}
-        className={`absolute inset-0 ${preview ? "overflow-hidden transition-opacity duration-500" : "teleprompter-scroll overflow-y-auto overflow-x-hidden"}`}
-        style={preview ? { opacity: measured ? 1 : 0, maskImage: "linear-gradient(transparent 9%, #000 24%, #000 44%, transparent 63%)" } : undefined}
+        className={`absolute inset-0 ${preview ? "overflow-hidden" : "teleprompter-scroll overflow-y-auto overflow-x-hidden"}`}
+        style={preview ? {
+          // Until the page has been measured, CSS works out the same size, so the first lines show at once.
+          fontSize: measured ? displaySize : `clamp(${fontSize * 0.44}px, ${fontSize / 14.4}vw, ${fontSize * 1.25}px)`,
+          maskImage: "linear-gradient(transparent 9%, #000 24%, #000 44%, transparent 63%)",
+        } : { fontSize }}
       >
-        <div style={{ height: "33%" }} />
+        {/* The page starts and ends with a line on the marker. Half a line is the space around it and half its height. */}
+        <div style={{ height: preview ? `calc(33% - ${0.2 + lineHeight / 2}em)` : "33%" }} />
 
         <div
           className={`mx-auto flex flex-col ${alignClass}`}
@@ -518,7 +545,6 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
               line={line}
               index={i}
               currentLine={currentLine}
-              fontSize={displaySize}
               lineHeight={lineHeight}
               fontWeight={fontWeight}
               fontFamily={fontFamilyStyle}
@@ -526,12 +552,13 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
               highlightColor={highlightColor}
               textAlign={textAlign}
               plain={preview}
+              render={renderLine}
               onJump={jumpToLine}
             />
           ))}
         </div>
 
-        <div style={{ height: "67%" }} />
+        <div style={{ height: preview ? `calc(67% - ${0.2 + lineHeight / 2}em)` : "67%" }} />
       </div>
 
       {/* ───── Progress bar ───── */}
@@ -578,7 +605,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
       )}
 
       {/* ───── Controls bar ───── */}
-      <ControlsBar
+      <Controls
         visible={controlsVisible}
         isPlaying={isPlaying}
         isFinished={isFinished}
@@ -601,7 +628,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
         onToggleSections={() => setShowSections((v) => !v)}
         onOpenSettings={() => setSettingsOpen(true)}
         onReset={handleReset}
-        onExit={preview ? undefined : handleExit}
+        onExit={handleExit}
       />
 
       {/* ───── Section markers panel ───── */}

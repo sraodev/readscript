@@ -4,7 +4,7 @@ import Link from "next/link";
 import appPicture from "@/components/landing/mac-app.webp";
 import startMenuPicture from "@/components/landing/mac-start-menu.webp";
 import { SitePage } from "@/components/landing/SiteShell";
-import { MAC_DOWNLOAD, SECTION_HEADING, TEXT_LINK } from "@/components/landing/parts";
+import { MAC_DOWNLOAD, MAIN_BUTTON, SECTION_HEADING, TEXT_LINK } from "@/components/landing/parts";
 
 // This is the website's page about the Mac app. The app's own first screen is page.mac.tsx, beside it.
 export const metadata: Metadata = {
@@ -47,7 +47,7 @@ export default function MacPage() {
       intro="A full app for your scripts. It opens them beside the camera, above your other apps, and can follow your voice."
     >
       <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a href={MAC_DOWNLOAD} className="flex h-11 items-center rounded-[9px] bg-white px-4 text-sm font-semibold text-[#101114] hover:bg-[#f0ecff]">
+        <a href={MAC_DOWNLOAD} className={MAIN_BUTTON}>
           Download for Mac
         </a>
         <p className="text-sm text-[#a1a1aa]">Free. Apple silicon, macOS 13 or later</p>
