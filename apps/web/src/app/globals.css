@@ -255,9 +255,8 @@ body {
   @media screen and (prefers-reduced-motion: no-preference) {
     .scroll-rise { animation: scrollRise ease-out both; animation-range: entry 0% cover 26%; }
     .scroll-arrive { animation: scrollArrive ease-out both; animation-range: entry 0% cover 24%; }
-    .scroll-light { animation: scrollLight linear both; animation-range: cover 12% cover 36%; }
     .scroll-panel { animation: scrollPanel linear both; animation-range: entry 0% entry 70%; }
-    .scroll-rise, .scroll-arrive, .scroll-light, .scroll-panel { animation-timeline: view(); }
+    .scroll-rise, .scroll-arrive, .scroll-panel { animation-timeline: view(); }
     .scroll-menu { animation: scrollMenu linear both; animation-timeline: scroll(); animation-range: 0px 120px; }
 
     .scroll-words { view-timeline: --words; }

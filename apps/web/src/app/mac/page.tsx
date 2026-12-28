@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import appPicture from "@/components/landing/mac-app.webp";
+import fullPicture from "@/components/landing/mac-full.webp";
+import glassPicture from "@/components/landing/mac-glass.webp";
 import startMenuPicture from "@/components/landing/mac-start-menu.webp";
 import { SitePage } from "@/components/landing/SiteShell";
 import { MAC_DOWNLOAD, MAIN_BUTTON, SECTION_HEADING, TEXT_LINK } from "@/components/landing/parts";
@@ -81,6 +83,10 @@ export default function MacPage() {
           unoptimized
           className="h-auto w-full rounded-2xl border border-white/15"
         />
+        <div className="grid gap-6 md:col-span-2 md:grid-cols-2">
+          <Image src={fullPicture} alt="A script on the full screen" unoptimized className="h-auto w-full rounded-2xl border border-white/15" />
+          <Image src={glassPicture} alt="The same script mirrored for a glass teleprompter" unoptimized className="h-auto w-full rounded-2xl border border-white/15" />
+        </div>
       </section>
 
       <section aria-labelledby="hands-free" className="mt-[clamp(56px,8vw,88px)]">

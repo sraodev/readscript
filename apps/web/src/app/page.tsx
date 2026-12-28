@@ -1,4 +1,3 @@
-import { Github } from "lucide-react";
 import Link from "next/link";
 import { ScriptDemo } from "@/components/landing/ScriptDemo";
 import { Questions } from "@/components/landing/Questions";
@@ -10,7 +9,7 @@ import { Headline, HOME_COLUMN, MAC_DOWNLOAD, MAIN_BUTTON, PILL, TEXT_LINK, WEB_
 import { SOURCE_CODE } from "@/lib/site";
 
 /** The ways to start. */
-function Start({ children }: { children?: React.ReactNode }) {
+function Start() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <Link href={WEB_APP} className={MAIN_BUTTON}>
@@ -22,7 +21,6 @@ function Start({ children }: { children?: React.ReactNode }) {
         </svg>
         Download for Mac
       </a>
-      {children}
     </div>
   );
 }
@@ -37,14 +35,7 @@ export default function LandingPage() {
             <h1 className="text-center text-lg font-medium text-balance md:text-left">
               A free teleprompter for your browser and Mac
             </h1>
-            <Start>
-              <a href="#agents" className={`${PILL} max-lg:hidden`}>
-                Use it with Claude
-              </a>
-              <a href={SOURCE_CODE} aria-label="View the code on GitHub" title="View the code" className="glass-button size-11 max-sm:hidden">
-                <Github aria-hidden size={18} />
-              </a>
-            </Start>
+            <Start />
           </div>
         </ScriptDemo>
         <Tour />

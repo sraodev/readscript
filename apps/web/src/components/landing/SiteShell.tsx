@@ -1,4 +1,3 @@
-import { Github } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ReadScriptLogo } from "@/components/ReadScriptLogo";
@@ -22,7 +21,7 @@ interface SiteShellProps {
 
 /** The menu above and the footer below every page of the website. */
 export function SiteShell({ path, children }: SiteShellProps) {
-  // On the home page the menu stays in view, over the reader first, which has its own button below.
+  // On the home page the menu stays in view, and only has links: the reader below it has the buttons.
   // Where the links would not fit beside the logo, only the footer has them.
   const home = path === "/";
 
@@ -35,7 +34,7 @@ export function SiteShell({ path, children }: SiteShellProps) {
           </Link>
           <nav
             aria-label="Main"
-            className={`flex text-sm text-[#b7b8c1] ${home ? "gap-x-4 whitespace-nowrap max-[359px]:hidden sm:ml-auto sm:gap-x-7 sm:pr-3" : "order-last w-full gap-x-7 sm:order-none sm:mr-auto sm:w-auto"}`}
+            className={`flex text-sm text-[#b7b8c1] ${home ? "gap-x-4 whitespace-nowrap max-[359px]:hidden sm:gap-x-7" : "order-last w-full gap-x-7 sm:order-none sm:mr-auto sm:w-auto"}`}
           >
             {PAGES.map(({ href, label }) => (
               <Link key={href} href={href} aria-current={href === path ? "page" : undefined} className={PAGE_LINK}>
@@ -43,17 +42,7 @@ export function SiteShell({ path, children }: SiteShellProps) {
               </Link>
             ))}
           </nav>
-          {home ? (
-            <div className="flex items-center gap-x-5 text-sm max-sm:hidden">
-              <a href={SOURCE_CODE} className={`${PAGE_LINK} gap-2 text-[#b7b8c1]`}>
-                <Github aria-hidden size={16} />
-                GitHub
-              </a>
-              <Link href={WEB_APP} className="glass-button h-9 px-4 font-medium">
-                Open web app
-              </Link>
-            </div>
-          ) : (
+          {!home && (
             <Link href={WEB_APP} className="glass-button h-9 px-4 text-sm font-medium">
               Open web app
             </Link>

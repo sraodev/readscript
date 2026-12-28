@@ -1,24 +1,10 @@
 "use client";
 
-import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  ChevronLeft,
-  ChevronRight,
-  FlipHorizontal2,
-  FlipVertical2,
-  List,
-  Maximize,
-  Minimize,
-  RotateCcw,
-  Settings,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize, Minimize, RotateCcw, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ControlsBarProps } from "./ControlsBar";
 
 const ICON = { size: 18, strokeWidth: 2.25 };
-const ALIGN = { left: AlignLeft, center: AlignCenter, right: AlignRight };
 
 interface RoundProps {
   title: string;
@@ -51,10 +37,12 @@ function Capsule({ children }: { children: ReactNode }) {
   );
 }
 
-/** The reader's controls on the website: round glass, with the record button of a camera in the middle. */
+/**
+ * The reader's controls on the website: round glass, with the record button of a camera in the middle.
+ * Only the few a first look needs. The app has them all, and here the rest still have their keys.
+ */
 export default function GlassControls(props: ControlsBarProps) {
-  const { isPlaying, scrollSpeed, fontSize, textAlign, mirrorMode, flipVertical, isFullscreen } = props;
-  const Align = ALIGN[textAlign];
+  const { isPlaying, scrollSpeed, fontSize, mirrorMode, flipVertical, isFullscreen } = props;
 
   return (
     <div
@@ -80,9 +68,6 @@ export default function GlassControls(props: ControlsBarProps) {
             A
           </button>
         </Capsule>
-        <Round title="Text alignment (A)" onClick={props.onCycleAlign} className="max-sm:hidden">
-          <Align {...ICON} />
-        </Round>
       </div>
 
       <button
@@ -101,17 +86,6 @@ export default function GlassControls(props: ControlsBarProps) {
       </button>
 
       <div className="flex items-center gap-1.5 sm:gap-2.5">
-        <Round title="Mirror (M)" on={mirrorMode} onClick={props.onToggleMirror} className="max-sm:hidden">
-          <FlipHorizontal2 {...ICON} />
-        </Round>
-        <Round title="Upside down (R)" on={flipVertical} onClick={props.onToggleFlip} className="max-lg:hidden">
-          <FlipVertical2 {...ICON} />
-        </Round>
-        {props.hasSections && (
-          <Round title="Sections (S)" on={props.showSections} onClick={props.onToggleSections}>
-            <List {...ICON} />
-          </Round>
-        )}
         <Round title="Full screen (F)" on={isFullscreen} onClick={props.onToggleFullscreen}>
           {isFullscreen ? <Minimize {...ICON} /> : <Maximize {...ICON} />}
         </Round>

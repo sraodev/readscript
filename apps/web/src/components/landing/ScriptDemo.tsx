@@ -7,56 +7,39 @@ import { DEFAULT_SETTINGS } from "@/store";
 import { VoiceDots } from "./VoiceDots";
 
 // The whole of the home page's story is this one script, read by the real reader.
+// Two spaces mark where a line may break on a narrow screen.
 const SCRIPT = `ReadScript.
-Stop fumbling
-your words.
-Finish your next video
-without memorizing a word.
-# Say it the way you wrote it.
-Read your next video
-to the camera.
-You never have to
-learn it by heart.
+Stop fumbling  your words,
+go with the Flow.
+Finish your  next video
+without  memorizing a word.
 # Start with the script you have.
 .pdf .docx .md .txt
 Google Docs, or just paste it.
-Leftover formatting is cleaned up.
-# What does it do with your script?
-It breaks lines where you pause,
-where you would take a breath.
-It goes at your speed.
-Change it while you read.
+# Press Start.
 It counts you in. 3 2 1
+It breaks lines where you pause.
+It goes  at your speed.
 It mirrors for glass.
-The reflection reads
-the right way round.
-It looks the way you like.
-Jump to any section.
-All of this runs in your browser.
-There is nothing to install.
+It looks  the way you like.
 # On a Mac, it listens.
 Speak, and the script
 moves with you.
 Stop, and it waits.
-Your words sit beside the camera,
-above your other apps.
-# From script to camera.
-1 Open your script.
-2 Set it up.
-3 Press Start.
-4 Face the camera.
-Read as it scrolls.
-Pause when you need to.
-Or let Claude write the script.`;
+Your words sit beside the camera.
+Or let Claude  write the script.`;
 
 const RED = "text-[#ef3934]";
 
 /** Some lines do what they say, at the moment they are read. */
 function drawLine(line: string, ahead: number): ReactNode {
+  if (line === "go with the Flow.") {
+    return <strong className={`${RED} font-bold`}>{line}</strong>;
+  }
   if (line === "It mirrors for glass.") {
     return <span className={`inline-block transition-transform duration-700 motion-reduce:transition-none ${ahead > 0 ? "-scale-x-100" : ""}`}>{line}</span>;
   }
-  if (line === "It looks the way you like.") {
+  if (line === "It looks  the way you like.") {
     return (
       <>
         It looks <span className="font-serif">the way</span> <span className="font-mono tracking-[-0.08em] [word-spacing:-0.3em]">you like.</span>
@@ -77,14 +60,6 @@ function drawLine(line: string, ahead: number): ReactNode {
       <>
         {count[1]}
         <span className={RED}>3 2 1</span>
-      </>
-    );
-  }
-  const step = line.match(/^(\d) (.*)$/);
-  if (step) {
-    return (
-      <>
-        <span className={RED}>{step[1]}</span> {step[2]}
       </>
     );
   }
@@ -117,7 +92,7 @@ export function ScriptDemo({ children }: { children: ReactNode }) {
   });
 
   return (
-    <div ref={trackRef} className="h-[560svh]">
+    <div ref={trackRef} className="h-[325svh]">
       {/* A very short window shows the bottom of the reader, where its controls are. */}
       <div className="sticky top-[min(0px,calc(100svh-600px))] flex h-svh min-h-[600px] flex-col">
         <section aria-label="ReadScript, reading a script about itself" className="min-h-0 w-full flex-1">
