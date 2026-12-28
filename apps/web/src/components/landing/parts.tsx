@@ -5,6 +5,8 @@ export const WEB_APP = "/app";
 // Always the newest release. The installer is published under the same file name each time.
 export const MAC_DOWNLOAD = "https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg";
 
+export const SOURCE_CODE = "https://github.com/sraodev/readscript";
+
 const BUTTON = "inline-flex items-center rounded-[10px] font-medium transition-opacity hover:opacity-80";
 export const BUTTON_LARGE = `${BUTTON} h-12 px-5`;
 export const BUTTON_SMALL = `${BUTTON} h-11 px-[18px] text-[15px]`;

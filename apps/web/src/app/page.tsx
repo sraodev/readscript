@@ -5,10 +5,12 @@ import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
 import { Start } from "@/components/landing/Start";
+import { StructuredData } from "@/components/landing/StructuredData";
 
 export default function LandingPage() {
   return (
     <div className="site bg-site-ink text-site-cream">
+      <StructuredData />
       <SmoothScroll />
       <Hero />
       <main>
