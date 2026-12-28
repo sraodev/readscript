@@ -86,7 +86,7 @@ export function ScriptDemo({ children }: { children: ReactNode }) {
     countdown: false,
     fontSize: 72,
     lineHeight: 1.3,
-    marginX: 4,
+    marginX: 0,
     bgColor: "#07070a",
     textColor: "#ffffff",
   });
