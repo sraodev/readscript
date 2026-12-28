@@ -8,16 +8,14 @@ import { VoiceDots } from "./VoiceDots";
 
 // Two spaces mark where a line may break on a narrow screen.
 const SCRIPT = `ReadScript.
-Stop fumbling  your words,
-go with the Flow.
-Finish your  next video
-without  memorizing a word.
+Look at  the camera,
+read every word.
 Let Claude  write the script.`;
 
 const RED = "text-[#ef3934]";
 
 function drawLine(line: string, ahead: number): ReactNode {
-  if (line === "go with the Flow.") {
+  if (line === "read every word.") {
     return <strong className={`${RED} font-bold`}>{line}</strong>;
   }
   // The line being read ends with the red dot of the logo.
@@ -49,7 +47,7 @@ export function ScriptDemo({ children }: { children: ReactNode }) {
   });
 
   return (
-    <div ref={trackRef} className="h-[165svh]">
+    <div ref={trackRef} className="h-[145svh]">
       {/* A very short window shows the bottom of the reader, where its controls are. */}
       <div className="sticky top-[min(0px,calc(100svh-600px))] flex h-svh min-h-[600px] flex-col">
         <section aria-label="ReadScript, reading a script about itself" className="min-h-0 w-full flex-1">
