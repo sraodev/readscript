@@ -223,17 +223,32 @@ body {
 .guide td { border-top: 1px solid rgb(255 255 255 / 10%); padding: 0.625rem 1rem 0.625rem 0; vertical-align: top; }
 .guide td:first-child { width: 34%; color: #fff; }
 
-/* Scrolling the home page. A step is a dot on a line, side by side or one below the other. */
-.scroll-steps { position: relative; }
-.scroll-steps::before {
-  content: "";
-  position: absolute;
-  inset: 5px auto 5px 5px;
-  width: 1px;
-  background: #ef3934;
-  transform-origin: top left;
+/* Glass on the home page. What is behind it shows through, blurred, and its top edge catches the light. */
+.glass {
+  background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
+  border: 1px solid rgb(255 255 255 / 0.13);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 16px 40px rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+a.glass:hover { background: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.1)); }
+.scroll-menu {
+  background: rgb(7 7 10 / 0.68);
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .scroll-menu { background: #1a1a1f; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Scrolling the home page. A step is a dot with a line to the next one, side by side or one below the other. */
+.scroll-panel {
+  --round: clamp(28px, 4vw, 48px);
+  border-radius: var(--round) var(--round) 0 0;
 }
 .scroll-steps li { position: relative; padding: 0 0 2.5rem 2.25rem; }
+.scroll-steps li:last-child { padding-bottom: 0; }
 .scroll-steps li::before {
   content: "";
   position: absolute;
@@ -244,16 +259,34 @@ body {
   border-radius: 50%;
   background: #ef3934;
 }
+.scroll-drop { transform: translateY(var(--drop)) rotate(var(--tilt)) scale(1.06); }
+.scroll-float { transform: rotate(2deg); }
+/* The last dot is the camera, already recording. */
+.scroll-steps li:last-child::before { box-shadow: 0 0 0 3px #07070a, 0 0 0 5px #fff; }
+.scroll-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 5px;
+  width: 1px;
+  height: 100%;
+  background: #ef3934;
+  transform-origin: top left;
+}
 @media (min-width: 48rem) {
-  .scroll-steps::before { inset: 5px 0 auto; width: auto; height: 1px; }
   .scroll-steps li { padding: 2.25rem 0 0; }
   .scroll-steps li::before { top: 0; }
+  .scroll-steps li:not(:last-child)::after { top: 5px; width: calc(100% + 2rem); height: 1px; }
 }
 
 @keyframes scrollRise { from { transform: translateY(105%); } }
 @keyframes scrollArrive { from { opacity: 0; transform: translateY(56px); } }
+@keyframes scrollDrop { from { opacity: 0; transform: translateY(-25%) rotate(calc(var(--tilt) * -2)) scale(1.06); } }
+@keyframes scrollFloat { from { transform: translateY(18%) rotate(7deg); } to { transform: translateY(-12%) rotate(0deg); } }
+@keyframes scrollMenu { from { background: transparent; border-color: transparent; } }
 @keyframes scrollLight { from { opacity: 0.16; } }
-@keyframes scrollPanel { from { clip-path: inset(0 4% round 48px 48px 0 0); } to { clip-path: inset(0 0 round 48px 48px 0 0); } }
+@keyframes scrollMirror { from, 30% { transform: scaleX(-1); } 70% { transform: none; } }
+@keyframes scrollPanel { from { clip-path: inset(0 4% round var(--round) var(--round) 0 0); } to { clip-path: inset(0 0 round var(--round) var(--round) 0 0); } }
 @keyframes scrollDrawDown { from { transform: scaleY(0); } }
 @keyframes scrollDrawAcross { from { transform: scaleX(0); } }
 
@@ -263,25 +296,26 @@ body {
     .scroll-rise { animation: scrollRise ease-out both; animation-range: entry 0% cover 26%; }
     .scroll-arrive { animation: scrollArrive ease-out both; animation-range: entry 0% cover 24%; }
     .scroll-light { animation: scrollLight linear both; animation-range: cover 12% cover 36%; }
+    .scroll-mirror { animation: scrollMirror ease-in-out both; animation-range: cover 18% cover 50%; }
     .scroll-panel { animation: scrollPanel linear both; animation-range: entry 0% entry 70%; }
-    .scroll-rise, .scroll-arrive, .scroll-light, .scroll-panel { animation-timeline: view(); }
+    .scroll-drop { animation: scrollDrop ease-out both; animation-range: cover calc(2% + var(--at) * 14%) cover calc(26% + var(--at) * 14%); }
+    .scroll-float { animation: scrollFloat linear both; animation-range: cover 0% cover 100%; }
+    .scroll-rise, .scroll-arrive, .scroll-light, .scroll-mirror, .scroll-panel, .scroll-drop, .scroll-float { animation-timeline: view(); }
+    .scroll-menu { animation: scrollMenu linear both; animation-timeline: scroll(); animation-range: 0px 120px; }
 
     .scroll-words { view-timeline: --words; }
-    .scroll-words > [style] {
+    .scroll-words [style] {
       animation: scrollLight linear both;
       animation-timeline: --words;
       animation-range: cover calc(20% + var(--at) * 32%) cover calc(26% + var(--at) * 32%);
     }
 
     .scroll-steps { view-timeline: --steps; }
-    .scroll-steps::before { animation: scrollDrawDown linear both; animation-timeline: --steps; animation-range: cover 20% cover 56%; }
-    .scroll-steps li {
-      animation: scrollLight linear both;
-      animation-timeline: --steps;
-      animation-range: cover calc(18% + var(--at) * 36%) cover calc(24% + var(--at) * 36%);
-    }
+    .scroll-steps li, .scroll-steps li:not(:last-child)::after { animation: scrollLight linear both; animation-timeline: --steps; }
+    .scroll-steps li { animation-range: cover calc(18% + var(--at) * 36%) cover calc(24% + var(--at) * 36%); }
+    .scroll-steps li:not(:last-child)::after { animation-name: scrollDrawDown; animation-range: cover calc(20% + var(--at) * 36%) cover calc(27% + var(--at) * 36%); }
     @media (min-width: 48rem) {
-      .scroll-steps::before { animation-name: scrollDrawAcross; }
+      .scroll-steps li:not(:last-child)::after { animation-name: scrollDrawAcross; }
     }
   }
 }
