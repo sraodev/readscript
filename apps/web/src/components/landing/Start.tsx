@@ -3,7 +3,7 @@ import { BUTTON_LARGE, Dot, MAC_DOWNLOAD, Sheet, WEB_APP, Wrap } from "./parts";
 
 export function Start() {
   return (
-    <Sheet tone="ink" labelledBy="start-title" className="pt-[clamp(72px,9vw,128px)] pb-[clamp(104px,11vw,160px)]">
+    <Sheet tone="raised" labelledBy="start-title" className="pt-[clamp(72px,9vw,128px)] pb-[clamp(104px,11vw,160px)]">
       <Wrap className="flex flex-wrap items-end justify-between gap-x-16 gap-y-8">
         <h2
           id="start-title"
