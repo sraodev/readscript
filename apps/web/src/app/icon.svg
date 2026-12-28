@@ -1,13 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <linearGradient id="tile" x1="0" x2="1" y1="0" y2="1">
-    <stop stop-color="#2d2d30"/>
-    <stop offset="1" stop-color="#141416"/>
-  </linearGradient>
-  <rect width="48" height="48" rx="12" fill="url(#tile)"/>
-  <g transform="translate(7 7) scale(1.4167)" fill="white">
-    <rect x="4" y="5" width="12" height="2" rx="1" opacity="0.9"/>
-    <rect x="4" y="10" width="16" height="2" rx="1"/>
-    <rect x="4" y="15" width="10" height="2" rx="1" opacity="0.4"/>
-    <path d="M17 14L22 18L17 22" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4b4b53"/><stop offset="1" stop-color="#131317"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity=".14"/><stop offset=".68" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".36"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="11" fill="url(#tile)"/>
+  <rect x=".35" y=".35" width="47.3" height="47.3" rx="10.65" fill="none" stroke="url(#rim)" stroke-width=".7"/>
+  <rect x="7.68" y="11.41" width="23.30" height="5.12" rx="2.56" fill="url(#glass)"/>
+  <rect x="7.88" y="11.61" width="22.90" height="4.72" rx="2.36" fill="none" stroke="url(#rim)" stroke-width="0.4"/>
+  <rect x="7.68" y="21.43" width="26.33" height="5.12" rx="2.56" fill="#fff"/>
+  <circle cx="37.74" cy="24" r="2.67" fill="#ef3934"/>
+  <rect x="7.68" y="31.45" width="17.47" height="5.12" rx="2.56" fill="url(#glass)"/>
+  <rect x="7.88" y="31.65" width="17.07" height="4.72" rx="2.36" fill="none" stroke="url(#rim)" stroke-width="0.4"/>
 </svg>

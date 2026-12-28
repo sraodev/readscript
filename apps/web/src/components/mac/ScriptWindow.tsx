@@ -111,14 +111,17 @@ export function ScriptWindow() {
     >
       <nav aria-label="Scripts" className="flex w-[232px] flex-none flex-col bg-[#131316] px-3">
         {/* The window's close, minimise and zoom buttons sit at the left of this strip. */}
-        <div className="flex h-[60px] flex-none items-center justify-end [-webkit-app-region:drag]">
+        <div className="flex h-[60px] flex-none items-center justify-between pl-[72px] [-webkit-app-region:drag]">
+          <p className="text-[14px] font-semibold tracking-[-0.01em] text-[#F4F4F6]">
+            ReadScript<span className="text-[#EF3934]">.</span>
+          </p>
           <button
             type="button"
             aria-label="New script"
             onClick={newScript}
-            className="flex size-9 items-center justify-center text-[#9C9CA5] [-webkit-app-region:no-drag] hover:text-[#F4F4F6]"
+            className="glass-button size-8 [-webkit-app-region:no-drag]"
           >
-            <Plus aria-hidden size={18} strokeWidth={1.8} />
+            <Plus aria-hidden size={16} strokeWidth={2.25} />
           </button>
         </div>
         <div className="flex min-h-0 flex-col gap-0.5 overflow-y-auto pb-3">
@@ -149,7 +152,7 @@ export function ScriptWindow() {
 
         <div ref={startRef}>
           <div
-            className={`absolute top-3 right-4 z-20 flex rounded-[10px] [-webkit-app-region:no-drag] ${
+            className={`absolute top-3 right-4 z-20 flex rounded-full [-webkit-app-region:no-drag] ${
               wordCount > 0 ? "bg-white text-[#0C0C0E]" : "bg-[#222226] text-[#85858E]"
             }`}
           >

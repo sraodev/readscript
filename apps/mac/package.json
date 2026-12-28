@@ -1,7 +1,7 @@
 {
   "name": "readscript-desktop",
   "productName": "ReadScript",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "ReadScript teleprompter for Mac",
   "private": true,
   "main": "src/main.js",

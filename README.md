@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://readscript.pages.dev">
-    <img src="./.github/readme/hero.webp" width="100%" alt="ReadScript for Mac: a speech open in the script window, and its first lines showing in the camera notch above" />
+    <img src="./.github/readme/hero.webp" width="100%" alt="ReadScript for Mac: a script open in its window, and its first lines showing in the camera notch above" />
   </a>
 </p>
 

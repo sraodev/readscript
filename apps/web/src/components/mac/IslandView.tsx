@@ -77,13 +77,13 @@ export function IslandView() {
       type="button"
       aria-label="Close"
       onClick={actions.close}
-      className="flex size-8 flex-none items-center justify-center text-[#D6D6DC] hover:text-white"
+      className="glass-button size-7"
     >
-      <X aria-hidden size={16} strokeWidth={2} />
+      <X aria-hidden size={14} strokeWidth={2.5} />
     </button>
   );
   const paceButton = (label: string, onClick: () => void) => (
-    <button type="button" onClick={onClick} className="h-11 w-[76px] text-[15px] font-medium text-[#D6D6DC] hover:text-white">
+    <button type="button" onClick={onClick} className="glass-button h-9 w-[76px] text-[14px] font-medium">
       {label}
     </button>
   );
