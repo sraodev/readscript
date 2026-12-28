@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { SITE } from "@/lib/site";
 import "./globals.css";
+import shareImage from "./share.png";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,13 +15,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const SITE = new URL("https://readscript.pages.dev");
 const ANALYTICS_ID = "G-4XW8E125GQ";
 
 export const metadata: Metadata = {
-  title: "ReadScript, a teleprompter for your browser and your Mac",
+  title: {
+    default: "Free Online Teleprompter for Browser and Mac | ReadScript",
+    template: "%s | ReadScript",
+  },
   description:
-    "A free teleprompter for your browser and your Mac. Your script sits beside the camera and moves at your pace. The Mac app follows your voice and can open from the notch as an Island.",
+    "Read your script beside the camera. A free teleprompter for your browser with no account, and a Mac app that follows your voice from the notch.",
   keywords: [
     "teleprompter",
     "prompter",
@@ -34,21 +38,24 @@ export const metadata: Metadata = {
     "ReadScript",
   ],
   authors: [{ name: "ReadScript" }],
+  // "./" is each page's own address, so a new page gets the right one without setting it.
+  alternates: { canonical: "./" },
+  // Shared links take their title and text from the page.
   openGraph: {
-    title: "ReadScript, a teleprompter for your browser and your Mac",
-    description:
-      "A free teleprompter for your browser and your Mac. Your script sits beside the camera and moves at your pace.",
-    url: SITE,
+    url: "./",
     siteName: "ReadScript",
     type: "website",
     locale: "en_US",
+    images: [
+      {
+        url: shareImage.src,
+        width: shareImage.width,
+        height: shareImage.height,
+        alt: "ReadScript: look up, keep reading. A script open under the camera of a MacBook.",
+      },
+    ],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "ReadScript, a teleprompter for your browser and your Mac",
-    description:
-      "A free teleprompter for your browser and your Mac. Your script sits beside the camera and moves at your pace.",
-  },
+  twitter: { card: "summary_large_image" },
   metadataBase: SITE,
   robots: {
     index: true,
