@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAppStore } from "@/store";
+import { nextSection, previousSection, scriptWords, sectionStarts } from "@/lib/teleprompter-utils";
+import { useAppStore, type FontFamily } from "@/store";
 import type { Phase, VoiceFailure } from "./bridge";
 import { createFollower } from "./follow";
 import { clampWpm, lineSeconds, secondsLeft } from "./pace";
-import { breakIntoLines, scriptWords } from "./script-text";
+import { breakIntoLines } from "./script-text";
 import { setSettings, useSettings } from "./settings";
 
 const WPM_STEP = 10;
@@ -20,6 +21,9 @@ const VOICE_NOTICES: Record<VoiceFailure, string> = {
   unavailable: "Your voice can’t be followed right now, so the script scrolls by time.",
 };
 
+/** Both come with every Mac. Without an entry, the app's own typeface is used. */
+const FONTS: Partial<Record<FontFamily, string>> = { serif: "Georgia", mono: "Menlo" };
+
 interface TextLayout {
   /** The widest a line may be, in pixels. */
   maxWidth: number;
@@ -29,6 +33,8 @@ interface TextLayout {
 
 export interface Prompter {
   title: string;
+  /** The typeface chosen in Settings, or undefined for the app's own. */
+  fontFamily: string | undefined;
   phase: Phase;
   /** The number showing during the countdown. */
   count: number;
@@ -49,6 +55,8 @@ export interface PrompterActions {
   /** Goes to the start of the line before. */
   back(): void;
   forward(): void;
+  previousSection(): void;
+  nextSection(): void;
   slower(): void;
   faster(): void;
   close(): void;
@@ -61,12 +69,14 @@ export interface PrompterActions {
  */
 export function usePrompter({ maxWidth, fontSize, fontWeight }: TextLayout): Prompter | null {
   const settings = useSettings();
+  const fontFamily = FONTS[settings.typeface];
   // The script as it was when reading started. Later edits do not move the text being read.
   const [script] = useState(() => {
     const { scripts, activeScriptId } = useAppStore.getState();
     return scripts.find((candidate) => candidate.id === activeScriptId) ?? null;
   });
   const words = useMemo(() => (script ? scriptWords(script.content) : []), [script]);
+  const sections = useMemo(() => (script ? sectionStarts(script.content) : []), [script]);
   const total = words.length;
 
   const [lines, setLines] = useState<string[][] | null>(null);
@@ -91,7 +101,7 @@ export function usePrompter({ maxWidth, fontSize, fontWeight }: TextLayout): Pro
   useEffect(() => {
     if (!script || total === 0) return;
     let cancelled = false;
-    const font = `${fontWeight} ${fontSize}px ${getComputedStyle(document.body).fontFamily}`;
+    const font = `${fontWeight} ${fontSize}px ${fontFamily ?? getComputedStyle(document.body).fontFamily}`;
     // Measuring before the font has loaded would use the fallback font's widths.
     document.fonts.load(font).then(() => {
       if (!cancelled) setLines(breakIntoLines(script.content, maxWidth, font));
@@ -99,7 +109,7 @@ export function usePrompter({ maxWidth, fontSize, fontWeight }: TextLayout): Pro
     return () => {
       cancelled = true;
     };
-  }, [script, total, maxWidth, fontSize, fontWeight]);
+  }, [script, total, maxWidth, fontSize, fontWeight, fontFamily]);
 
   /** starts[i] is the position of line i's first word; the last entry is the word count. */
   const starts = useMemo(() => {
@@ -177,11 +187,14 @@ export function usePrompter({ maxWidth, fontSize, fontWeight }: TextLayout): Pro
       toggle: () => setPhase((now) => (now === "reading" ? "paused" : "reading")),
       back: () => moveTo(starts[Math.max(0, line - 1)]),
       forward: () => moveTo(starts[Math.min(lineCount, line + 1)]),
+      // Measured from the start of the line, so a second press goes one section further back.
+      previousSection: () => sections.length > 0 && moveTo(previousSection(sections, starts[line])),
+      nextSection: () => moveTo(nextSection(sections, positionRef.current)),
       slower: () => setSettings({ wpm: clampWpm(settings.wpm - WPM_STEP) }),
       faster: () => setSettings({ wpm: clampWpm(settings.wpm + WPM_STEP) }),
       close: () => window.readscript.session.close("user"),
     }),
-    [moveTo, starts, line, lineCount, settings.wpm],
+    [moveTo, starts, line, lineCount, sections, settings.wpm],
   );
 
   // Commands from the menu bar item, the shortcuts and a clicker.
@@ -190,6 +203,7 @@ export function usePrompter({ maxWidth, fontSize, fontWeight }: TextLayout): Pro
   if (!script || !lines) return null;
   return {
     title: script.title,
+    fontFamily,
     phase: current,
     count,
     lines,

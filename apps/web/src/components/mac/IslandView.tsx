@@ -145,7 +145,7 @@ export function IslandView() {
               className="mac-fade relative left-1/2 -translate-x-1/2"
               style={{ width: READING_WIDTH, padding: `${notch ? 6 : 16}px ${SIDE_PADDING}px 0` }}
             >
-              <div className="relative" style={{ height: textHeight }}>
+              <div className="relative" style={{ height: textHeight, fontFamily: prompter.fontFamily }}>
                 <PrompterLines
                   lines={prompter.lines}
                   line={prompter.line}

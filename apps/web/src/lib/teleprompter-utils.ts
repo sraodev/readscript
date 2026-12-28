@@ -26,6 +26,32 @@ export function displayLine(line: string): string {
   return line.replace(/^#{1,6}\s+/, "");
 }
 
+/** The script's words in the order they are read aloud, without heading marks. */
+export function scriptWords(content: string): string[] {
+  return parseLines(content).flatMap((line) => displayLine(line).split(/\s+/));
+}
+
+/** Where each section starts: how many words come before its heading. */
+export function sectionStarts(content: string): number[] {
+  const starts: number[] = [];
+  let words = 0;
+  for (const line of parseLines(content)) {
+    if (isHeading(line)) starts.push(words);
+    words += displayLine(line).split(/\s+/).length;
+  }
+  return starts;
+}
+
+/** The first section after `position`, or `position` itself in the last one. */
+export function nextSection(starts: number[], position: number): number {
+  return starts.find((start) => start > position) ?? position;
+}
+
+/** The start of the section being read. From there, the section before it, and before the first, the top. */
+export function previousSection(starts: number[], position: number): number {
+  return starts.findLast((start) => start < position) ?? 0;
+}
+
 /** Format total seconds as "M:SS". */
 export function formatTime(totalSec: number): string {
   const m = Math.floor(totalSec / 60);

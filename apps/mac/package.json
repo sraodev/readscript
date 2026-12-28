@@ -1,7 +1,7 @@
 {
   "name": "readscript-desktop",
   "productName": "ReadScript",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ReadScript teleprompter for Mac",
   "private": true,
   "main": "src/main.js",
@@ -9,6 +9,7 @@
     "renderer": "npm --prefix ../web run build:mac",
     "helper": "./helper/build.sh",
     "start": "electron .",
+    "pretest": "npm run helper",
     "test": "node --test",
     "dist": "npm run renderer && npm run helper && electron-builder --mac --publish never"
   },

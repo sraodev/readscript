@@ -1,3 +1,4 @@
+const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const {
@@ -5,6 +6,7 @@ const {
   BrowserWindow,
   Menu,
   Tray,
+  clipboard,
   dialog,
   globalShortcut,
   ipcMain,
@@ -14,6 +16,7 @@ const {
   screen,
   session,
 } = require('electron');
+const { serveScripts, setupFor } = require('./ai-apps');
 const { askForVoice, listen, readNotches } = require('./helper');
 const { placeIsland, placeScreen } = require('./layout');
 const { rendererFile } = require('./renderer-files');
@@ -46,6 +49,8 @@ const SHORTCUTS = {
   toggle: 'Control+Shift+Space',
   slower: 'Control+Shift+-',
   faster: 'Control+Shift+=',
+  previousSection: 'Control+Shift+[',
+  nextSection: 'Control+Shift+]',
   // What presentation clickers and foot pedals send.
   clickerNext: 'PageDown',
   clickerBack: 'PageUp',
@@ -55,6 +60,8 @@ let settings;
 let notches = [];
 let tray;
 let mainWindow = null;
+let mainWindowListening = null;
+let lastRequest = 0;
 let settingsWindow = null;
 let sessionWindow = null;
 let sessionPhase = null;
@@ -90,11 +97,9 @@ function webPreferences(sessionInfo) {
   };
 }
 
-function showMainWindow() {
-  if (mainWindow) {
-    mainWindow.show();
-    return mainWindow;
-  }
+/** The window that keeps the scripts. AI apps need it too, so it can be open without being shown. */
+function openMainWindow() {
+  if (mainWindow) return mainWindow;
   mainWindow = new BrowserWindow({
     width: 1100,
     height: 720,
@@ -106,12 +111,20 @@ function showMainWindow() {
     show: false,
     webPreferences: webPreferences(),
   });
-  mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+  mainWindowListening = new Promise((resolve) => mainWindow.webContents.ipc.once('scripts:listening', resolve));
   mainWindow.loadURL(`${ORIGIN}/mac`);
   return mainWindow;
+}
+
+function showMainWindow() {
+  const alreadyOpen = !!mainWindow;
+  const window = openMainWindow();
+  if (alreadyOpen) window.show();
+  else window.once('ready-to-show', () => window.show());
+  return window;
 }
 
 function showSettings() {
@@ -121,7 +134,7 @@ function showSettings() {
   }
   settingsWindow = new BrowserWindow({
     width: 480,
-    height: 340,
+    height: 640,
     resizable: false,
     minimizable: false,
     maximizable: false,
@@ -143,6 +156,29 @@ function showSettings() {
 function commandScripts(command) {
   const window = showMainWindow();
   if (!window.webContents.isLoading()) window.webContents.send('scripts:command', command);
+}
+
+// ---- AI apps ----
+
+async function askMainWindow(request) {
+  const { webContents } = openMainWindow();
+  await mainWindowListening;
+  const id = ++lastRequest;
+  return new Promise((resolve) => {
+    webContents.ipc.once(`scripts:reply:${id}`, (_event, reply) => resolve(reply));
+    webContents.send('scripts:request', { id, request });
+  });
+}
+
+async function answerAiApp(request) {
+  if (!settings.get().aiApps) {
+    return { error: 'AI apps may not use the scripts yet. To allow it, open Settings in ReadScript and turn on "Let AI apps use my scripts".' };
+  }
+  const starting = request.tool === 'start_script';
+  if (starting && (sessionWindow || openingSession)) return { error: 'A script is already on the screen.' };
+  const reply = await askMainWindow(request);
+  if (starting && reply.text) toggleSession();
+  return reply;
 }
 
 // ---- Reading session: the Island, full screen or glass window ----
@@ -233,13 +269,14 @@ function registerShortcut(accelerator, action) {
   }
 }
 
-/** Slower, Faster and the clicker keys are taken from other apps only while a script is up. */
+/** All but Start are taken from other apps only while a script is up. */
 function registerSessionShortcuts() {
-  const { slower, faster, clickerNext, clickerBack } = SHORTCUTS;
-  for (const accelerator of [slower, faster, clickerNext, clickerBack]) globalShortcut.unregister(accelerator);
+  const { toggle, clickerNext, clickerBack, ...commands } = SHORTCUTS;
+  for (const accelerator of [clickerNext, clickerBack, ...Object.values(commands)]) globalShortcut.unregister(accelerator);
   if (!sessionWindow) return;
-  registerShortcut(slower, () => commandSession('slower'));
-  registerShortcut(faster, () => commandSession('faster'));
+  for (const [command, accelerator] of Object.entries(commands)) {
+    registerShortcut(accelerator, () => commandSession(command));
+  }
   if (settings.get().clicker) {
     registerShortcut(clickerNext, () => commandSession('toggle'));
     registerShortcut(clickerBack, () => commandSession('back'));
@@ -252,6 +289,8 @@ function trayMenu() {
     { label: reading ? 'Pause' : 'Start', accelerator: SHORTCUTS.toggle, click: toggleSession },
     { label: 'Slower', accelerator: SHORTCUTS.slower, enabled: !!sessionWindow, click: () => commandSession('slower') },
     { label: 'Faster', accelerator: 'Control+Shift+Plus', enabled: !!sessionWindow, click: () => commandSession('faster') },
+    { label: 'Previous Section', accelerator: SHORTCUTS.previousSection, enabled: !!sessionWindow, click: () => commandSession('previousSection') },
+    { label: 'Next Section', accelerator: SHORTCUTS.nextSection, enabled: !!sessionWindow, click: () => commandSession('nextSection') },
     { type: 'separator' },
     { label: 'Open ReadScript', click: showMainWindow },
     { label: 'Settings…', accelerator: 'Command+,', click: showSettings },
@@ -279,6 +318,7 @@ function applicationMenu() {
       label: 'File',
       submenu: [
         { label: 'New Script', accelerator: 'Command+N', click: () => commandScripts('new') },
+        { label: 'Export as Text…', accelerator: 'Command+E', click: () => commandScripts('export') },
         { type: 'separator' },
         { label: 'Delete Script', accelerator: 'Command+Backspace', click: () => commandScripts('delete') },
         { type: 'separator' },
@@ -314,6 +354,8 @@ function handleMessages() {
   ipcMain.on('scripts:menu', (event) => {
     const window = BrowserWindow.fromWebContents(event.sender);
     Menu.buildFromTemplate([
+      { label: 'Export as Text…', click: () => event.sender.send('scripts:command', 'export') },
+      { type: 'separator' },
       { label: 'Delete', click: () => event.sender.send('scripts:command', 'delete') },
     ]).popup({ window });
   });
@@ -328,6 +370,21 @@ function handleMessages() {
     });
     return response === 0;
   });
+  ipcMain.handle('scripts:export', async (event, title, content) => {
+    const { canceled, filePath } = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
+      // A file name cannot hold these.
+      defaultPath: `${title.replace(/[/:]/g, '-')}.txt`,
+    });
+    if (canceled) return null;
+    try {
+      await fs.promises.writeFile(filePath, content);
+      return null;
+    } catch (error) {
+      console.error('Could not export:', error.message);
+      return 'The file could not be saved there. Try another folder.';
+    }
+  });
+  ipcMain.on('ai-apps:copy-setup', (_event, target) => clipboard.writeText(setupFor(target, HELPER)));
 
   ipcMain.on('session:toggle', toggleSession);
   ipcMain.on('session:close', (event, reason) => {
@@ -390,6 +447,8 @@ if (!app.requestSingleInstanceLock()) {
     tray = new Tray(path.join(__dirname, '../assets/trayTemplate.png'));
     tray.setContextMenu(trayMenu());
     registerShortcut(SHORTCUTS.toggle, toggleSession);
-    showMainWindow();
+    serveScripts(path.join(app.getPath('userData'), 'scripts.sock'), answerAiApp);
+    // The helper opens the app like this when an AI app needs it, and the person did not ask for a window.
+    if (!process.argv.includes('--background')) showMainWindow();
   });
 }

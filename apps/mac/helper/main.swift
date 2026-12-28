@@ -6,9 +6,11 @@ import Speech
 //   ReadScriptHelper screens            the camera notch of each display
 //   ReadScriptHelper permissions        asks to use the microphone and speech recognition, if not asked before
 //   ReadScriptHelper listen             the words heard on the microphone, until stdin closes
+// AI apps start it too:
+//   ReadScriptHelper mcp [socket]       see McpServer.swift
 
 func emit(_ object: [String: Any]) {
-    guard let data = try? JSONSerialization.data(withJSONObject: object),
+    guard let data = try? JSONSerialization.data(withJSONObject: object, options: .withoutEscapingSlashes),
           let line = String(data: data, encoding: .utf8) else { return }
     print(line)
     fflush(stdout)
@@ -138,7 +140,11 @@ case "listen":
         }
     }
     RunLoop.main.run()
+case "mcp":
+    // Where Electron keeps the app's data. Tests give their own place.
+    let data = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support/ReadScript")
+    McpServer(socketPath: arguments.dropFirst().first ?? data.appending(path: "scripts.sock").path).run()
 default:
-    FileHandle.standardError.write(Data("usage: ReadScriptHelper screens | permissions | listen\n".utf8))
+    FileHandle.standardError.write(Data("usage: ReadScriptHelper screens | permissions | listen | mcp\n".utf8))
     exit(64)
 }

@@ -6,7 +6,9 @@ Press ⌘N for a new script, then type or paste it. In an empty script you can a
 
 ReadScript opens PDF, Word (`.docx`), text and Markdown files. A Google Docs link works when the document is shared with anyone who has the link.
 
-To delete a script, right-click it in the list.
+A line that starts with `#`, or is all in capitals, becomes a heading. Headings split the script into sections you can jump between.
+
+Right-click a script in the list to delete it or export it as text. ⌘E exports the open one.
 
 ## Choose how it shows
 
@@ -27,6 +29,8 @@ These keys work from any app.
 | ⌃⇧Space | Start or pause |
 | ⌃⇧− | Slower |
 | ⌃⇧= | Faster |
+| ⌃⇧[ | Previous section |
+| ⌃⇧] | Next section |
 
 Move the pointer over the Island to see its buttons and the time left.
 
@@ -37,10 +41,16 @@ In full screen and on glass you can also use these.
 | Space | Start or pause |
 | ↑ ↓ | Back or forward |
 | − + | Slower or faster |
+| [ ] | Previous or next section |
+| R | Turn the text upside down |
 | Esc | Close |
 
 ## Settings
 
-Press ⌘, to change the text size, turn off the countdown or open ReadScript at login. **Clicker or foot pedal** lets a presentation clicker control the script: next starts and pauses it, and back goes back.
+Press ⌘, to change the text size or typeface, turn off the countdown or open ReadScript at login. **Clicker or foot pedal** lets a presentation clicker control the script: next starts and pauses it, and back goes back.
+
+You can also choose the text and background colours for full screen and glass, and turn the text upside down there. The Island stays black.
+
+**Let AI apps use my scripts** connects ReadScript to [Claude and other agents](./ai-apps.md).
 
 If you share your whole screen, others can see your script.

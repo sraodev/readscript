@@ -3,7 +3,8 @@
 import { ChevronDown, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { importDocument, importGoogleDoc, type ImportResult } from "@/lib/document-importer";
-import { scriptWords } from "@/lib/mac/script-text";
+import { answerScriptTool } from "@/lib/mac/script-tools";
+import { scriptWords } from "@/lib/teleprompter-utils";
 import { useAppStore, type Script } from "@/store";
 import { StartMenu } from "./StartMenu";
 
@@ -44,10 +45,24 @@ export function ScriptWindow() {
     if (await window.readscript.scripts.confirmDelete(active.title || "Untitled")) deleteScript(active.id);
   }, [active, deleteScript]);
 
-  // New Script and Delete Script from the File menu, and Delete from a script's right-click menu.
+  const exportActive = useCallback(async () => {
+    if (!active) return;
+    setProblem(
+      active.content.trim()
+        ? await window.readscript.scripts.exportText(active.title || "Untitled", active.content)
+        : "This script has no text to export yet.",
+    );
+  }, [active]);
+
+  // From the File menu and a script's right-click menu.
+  useEffect(() => {
+    const commands = { new: newScript, delete: deleteActive, export: exportActive };
+    return window.readscript.scripts.onCommand((command) => commands[command]());
+  }, [newScript, deleteActive, exportActive]);
+
   useEffect(
-    () => window.readscript.scripts.onCommand((command) => (command === "new" ? newScript() : deleteActive())),
-    [newScript, deleteActive],
+    () => window.readscript.scripts.onRequest((request) => answerScriptTool(useAppStore.getState(), request)),
+    [],
   );
 
   const importScript = async (load: () => Promise<ImportResult>) => {

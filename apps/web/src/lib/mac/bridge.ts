@@ -1,4 +1,6 @@
-/** What the Mac app gives its screens. The other end is desktop/src/preload.js. */
+/** What the Mac app gives its screens. The other end is apps/mac/src/preload.js. */
+
+import type { FontFamily } from "@/store";
 
 export type Mode = "island" | "full" | "glass";
 
@@ -10,11 +12,19 @@ export interface MacSettings {
   textScale: number;
   countdown: boolean;
   clicker: boolean;
+  typeface: FontFamily;
+  /** The colours and `upsideDown` are for full screen and glass. The Island stays black, like the notch. */
+  textColor: string;
+  background: string;
+  upsideDown: boolean;
+  /** AI apps on this Mac may read, write and start scripts. */
+  aiApps: boolean;
 }
 
 export type Phase = "ready" | "countdown" | "reading" | "paused" | "done";
-export type SessionCommand = "toggle" | "slower" | "faster" | "back";
-export type ScriptsCommand = "new" | "delete";
+export type SessionCommand = "toggle" | "slower" | "faster" | "back" | "previousSection" | "nextSection";
+export type ScriptsCommand = "new" | "delete" | "export";
+export type AiSetup = "claude-code" | "codex" | "json";
 export type VoiceFailure = "microphone" | "speech" | "unavailable";
 export type VoiceEvent =
   | { type: "ready" }
@@ -24,6 +34,16 @@ export type VoiceEvent =
 export interface Notch {
   width: number;
   height: number;
+}
+
+/** What an AI app asked for, and the answer it gets. */
+export interface ScriptRequest {
+  tool: string;
+  input: Record<string, unknown>;
+}
+export interface ScriptReply {
+  text?: string;
+  error?: string;
 }
 
 type Unsubscribe = () => void;
@@ -44,6 +64,14 @@ export interface Bridge {
     /** Shows the right-click menu of a script. Its choice arrives through `onCommand`. */
     showMenu(): void;
     confirmDelete(title: string): Promise<boolean>;
+    /** Asks where to save, then writes a text file. Resolves to what went wrong, or null. */
+    exportText(title: string, content: string): Promise<string | null>;
+    /** Answers AI apps, from the script window only. */
+    onRequest(answer: (request: ScriptRequest) => ScriptReply): Unsubscribe;
+  };
+  aiApps: {
+    /** Copies what connects an AI app to ReadScript. */
+    copySetup(target: AiSetup): void;
   };
   session: {
     /** Set only in the Island, full screen and glass windows. */

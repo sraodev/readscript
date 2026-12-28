@@ -25,6 +25,15 @@ contextBridge.exposeInMainWorld('readscript', {
     onCommand: on('scripts:command'),
     showMenu: () => ipcRenderer.send('scripts:menu'),
     confirmDelete: (title) => ipcRenderer.invoke('scripts:confirm-delete', title),
+    exportText: (title, content) => ipcRenderer.invoke('scripts:export', title, content),
+    onRequest: (answer) => {
+      const stop = on('scripts:request')(({ id, request }) => ipcRenderer.send(`scripts:reply:${id}`, answer(request)));
+      ipcRenderer.send('scripts:listening');
+      return stop;
+    },
+  },
+  aiApps: {
+    copySetup: (target) => ipcRenderer.send('ai-apps:copy-setup', target),
   },
   session: {
     info: sessionArgument ? JSON.parse(decodeURIComponent(sessionArgument.slice(SESSION_FLAG.length))) : null,

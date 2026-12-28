@@ -29,6 +29,7 @@ There is a web app that runs in your browser and a full app for the Mac. An Andr
 
 - **It follows your voice.** On a Mac, the script moves as you speak and waits when you stop. In the browser it scrolls at the speed you set.
 - **The Island.** On a Mac, the script opens from the camera notch and stays above your other apps.
+- **Claude and other agents.** The Mac app has a built-in MCP server. Ask Claude or Codex for a script and it is in your list. [Set it up](./docs/user/ai-apps.md).
 - **Full screen and glass.** Fill the screen with the script, or mirror it for a teleprompter with glass.
 - **Lines that break where you pause.** Long sentences become short lines that are easy to read aloud.
 - **Your files.** Open PDF, Word, text and Markdown files, or a public Google Docs link.
@@ -61,7 +62,7 @@ Then open http://localhost:3000. To build the Mac app, follow the [development g
 
 ReadScript is free, with no account and no paid plan. It is also young, so know this before you rely on it:
 
-- The Mac app is version 0.1.0. It does not update itself.
+- The Mac app does not update itself.
 - The web app cannot follow your voice.
 - The web app saves scripts in one browser. If you clear that browser's site data, they are gone. Export the ones you want to keep.
 
@@ -70,6 +71,7 @@ ReadScript is free, with no account and no paid plan. It is also young, so know 
 - [Install and open it the first time](./docs/user/install.md)
 - [Use the Mac app](./docs/user/mac-app.md)
 - [Use the web app](./docs/user/web-app.md)
+- [Use it with Claude and other agents](./docs/user/ai-apps.md)
 - [What leaves your computer](./docs/user/privacy.md)
 
 [All docs](./docs/README.md) has the full list, including how the code fits together.

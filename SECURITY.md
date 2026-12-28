@@ -19,6 +19,8 @@ Do not post the details of a security problem in a public issue. Use **Security 
 - Its screens run sandboxed, without access to Node.js, and cannot open other pages or windows.
 - A content security policy lets the screens reach Google Docs only.
 - A separate Swift helper uses the microphone. The screens have no permission to.
+- AI apps can reach the scripts only after you turn on **Let AI apps use my scripts**. They start the Swift helper, which talks to the app through a socket file that only your user account can open. Nothing listens on the network.
+- AI apps can list, read, write and start scripts. They cannot delete them.
 - Speech is recognised on the Mac when it supports the language. Otherwise macOS sends the audio to Apple.
 
 ## Known limits

@@ -1,21 +1,25 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { useSettings } from "@/lib/mac/settings";
+import { setSettings, useSettings } from "@/lib/mac/settings";
 import { usePrompter } from "@/lib/mac/use-prompter";
 import { PrompterLines, type Row } from "./PrompterLines";
 
-const LINE_COLORS = ["#fff", "#8C8C94", "#6A6A72", "#5A5A62"];
-const HINT = "text-[15px] text-[#9C9CA5]";
+/** How strongly the current line and the lines after it stand out from the background, in percent. */
+const LINE_STRENGTHS = [100, 56, 43, 36];
+const HINT = "text-[15px]";
 
 function subscribeToResize(callback: () => void) {
   window.addEventListener("resize", callback);
   return () => window.removeEventListener("resize", callback);
 }
 
-/** The script filling a display. A glass teleprompter reflects the screen, so that mode is mirrored. */
+/**
+ * The script filling a display. A glass teleprompter reflects the screen, so that mode is mirrored.
+ * Some glass and some mounts also need the text upside down.
+ */
 export function ScreenView() {
-  const { textScale } = useSettings();
+  const { textScale, textColor, background, upsideDown } = useSettings();
   const width = useSyncExternalStore(subscribeToResize, () => window.innerWidth);
   const mirrored = window.readscript.session.info?.mode === "glass";
   const fontSize = 60 * textScale;
@@ -29,6 +33,9 @@ export function ScreenView() {
       Escape: actions.close,
       ArrowUp: actions.back,
       ArrowDown: actions.forward,
+      "[": actions.previousSection,
+      "]": actions.nextSection,
+      r: () => setSettings({ upsideDown: !upsideDown }),
       "-": actions.slower,
       "=": actions.faster,
       "+": actions.faster,
@@ -41,24 +48,32 @@ export function ScreenView() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [actions]);
+  }, [actions, upsideDown]);
 
-  const rows: Row[] = LINE_COLORS.map((color, index) => ({
+  const shade = (percent: number) => `color-mix(in srgb, ${textColor} ${percent}%, ${background})`;
+  const rows: Row[] = LINE_STRENGTHS.map((strength, index) => ({
     fontSize,
     lineHeight: fontSize * 1.5,
     fontWeight: index === 0 ? 500 : 400,
-    color,
+    color: shade(strength),
   }));
 
   return (
     <main
-      className="flex h-screen cursor-none flex-col items-center justify-center gap-8 bg-black text-white"
-      style={mirrored ? { transform: "scaleX(-1)" } : undefined}
+      className="flex h-screen cursor-none flex-col items-center justify-center gap-8"
+      style={{
+        backgroundColor: background,
+        color: textColor,
+        fontFamily: prompter?.fontFamily,
+        transform: `scale(${mirrored ? -1 : 1}, ${upsideDown ? -1 : 1})`,
+      }}
     >
       {prompter?.phase === "ready" && (
         <>
           <h1 className="text-[40px] font-medium">{prompter.title || "Untitled"}</h1>
-          <p className={HINT}>Space starts and pauses. Esc closes.</p>
+          <p className={HINT} style={{ color: shade(62) }}>
+            Space starts and pauses. Esc closes.
+          </p>
         </>
       )}
       {prompter?.phase === "countdown" && (
@@ -66,7 +81,9 @@ export function ScreenView() {
           <div key={prompter.count} className="mac-fade text-[160px] leading-none font-medium">
             {prompter.count}
           </div>
-          <p className={HINT}>Space starts and pauses. Esc closes.</p>
+          <p className={HINT} style={{ color: shade(62) }}>
+            Space starts and pauses. Esc closes.
+          </p>
         </>
       )}
       {prompter && prompter.phase !== "ready" && prompter.phase !== "countdown" && (
@@ -75,13 +92,13 @@ export function ScreenView() {
             lines={prompter.lines}
             line={prompter.line}
             spoken={prompter.spoken}
-            spokenColor={LINE_COLORS[2]}
+            spokenColor={shade(LINE_STRENGTHS[2])}
             rows={rows}
           />
         </div>
       )}
       {prompter?.notice && (
-        <p role="status" className={`absolute inset-x-0 bottom-10 text-center ${HINT}`}>
+        <p role="status" className={`absolute inset-x-0 bottom-10 text-center ${HINT}`} style={{ color: shade(62) }}>
           {prompter.notice}
         </p>
       )}

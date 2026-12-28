@@ -7,6 +7,11 @@ const DEFAULTS = {
   textScale: 1,
   countdown: true,
   clicker: false,
+  typeface: 'sans', // 'sans' | 'serif' | 'mono'
+  textColor: '#ffffff',
+  background: '#000000',
+  upsideDown: false,
+  aiApps: false, // AI apps may read, write and start scripts
 };
 
 /** Settings shared by every window, kept in one JSON file. */
