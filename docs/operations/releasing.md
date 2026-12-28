@@ -19,4 +19,4 @@ This needs access to the project's Cloudflare account.
 4. Download the draft's installer, open it on a Mac and read a script with it.
 5. Publish the draft.
 
-The website's download button still points to [readscript-mac](https://github.com/sraodev/readscript-mac/releases), where the releases so far are. After the first release here, change `MAC_DOWNLOAD` in `apps/web/src/components/landing/parts.tsx` and the links in the README and in `docs/user/install.md`.
+The download links always open the newest release, so keep the names `ReadScript.dmg` and `ReadScript-Intel.dmg`. Versions before 0.3.0 are in [readscript-mac](https://github.com/sraodev/readscript-mac/releases), which is archived.

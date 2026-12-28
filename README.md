@@ -9,7 +9,7 @@
 <p align="center">A teleprompter for your browser and your Mac.</p>
 
 <p align="center">
-  <a href="https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg"><strong>Download for Mac</strong></a> ·
+  <a href="https://github.com/sraodev/readscript/releases/latest/download/ReadScript.dmg"><strong>Download for Mac</strong></a> ·
   <a href="https://readscript.pages.dev/app">Web app</a> ·
   <a href="./docs/README.md">Docs</a> ·
   <a href="./ROADMAP.md">Roadmap</a>
@@ -41,7 +41,7 @@ There is a web app that runs in your browser and a full app for the Mac. An Andr
 
 | Platform | How to get it | What it needs |
 | --- | --- | --- |
-| Mac | [Download ReadScript.dmg](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg) | Apple silicon, macOS 13 or later. [Intel version](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript-Intel.dmg), not tested on an Intel Mac yet |
+| Mac | [Download ReadScript.dmg](https://github.com/sraodev/readscript/releases/latest/download/ReadScript.dmg) | Apple silicon, macOS 13 or later. [Intel version](https://github.com/sraodev/readscript/releases/latest/download/ReadScript-Intel.dmg), not tested on an Intel Mac yet |
 | Web | [Open the web app](https://readscript.pages.dev/app) | A current browser. Checked in Chrome and in WebKit, the engine Safari uses. Not in Firefox yet |
 | Android | Planned | |
 
