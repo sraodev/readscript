@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { useAppStore } from "@/store";
+import type { Script } from "@/store";
 import { htmlToCleanText, importDocument, importGoogleDoc } from "@/lib/document-importer";
 import { Sidebar } from "@/components/editor/Sidebar";
 import { EditorTopBar } from "@/components/editor/EditorTopBar";
@@ -14,6 +15,10 @@ function watchScreenWidth(onChange: () => void) {
   const query = window.matchMedia(WIDE_SCREEN);
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
+}
+
+function confirmDelete(title: string) {
+  return window.confirm(`Delete "${title || "Untitled"}"? You can't undo this.`);
 }
 
 interface ScriptEditorProps {
@@ -97,6 +102,8 @@ export default function ScriptEditor({ onStart }: ScriptEditorProps) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) handleFile(file);
+    // So that choosing the same file again counts as a change.
+    e.target.value = "";
   };
 
   const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); setDragOver(true); };
@@ -136,7 +143,11 @@ export default function ScriptEditor({ onStart }: ScriptEditorProps) {
   };
 
   const clearAll = () => {
-    if (window.confirm(`Delete "${title || "Untitled"}"? You can't undo this.`)) editActiveScript({ title: "", content: "" });
+    if (confirmDelete(title)) editActiveScript({ title: "", content: "" });
+  };
+
+  const handleDelete = (script: Script) => {
+    if (confirmDelete(script.title)) deleteScript(script.id);
   };
 
   const loadSample = () => {
@@ -165,7 +176,7 @@ Now it is your turn. Start a new script and write your own words.`);
 
   return (
     <div
-      className={`flex h-[100dvh] bg-black ${exiting ? "animate-mode-exit" : "animate-fade-in"}`}
+      className={`flex h-[100dvh] bg-black ${exiting ? "animate-mode-exit" : ""}`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -177,15 +188,18 @@ Now it is your turn. Start a new script and write your own words.`);
       <Sidebar
         scripts={scripts}
         activeScriptId={activeScriptId}
-        sidebarOpen={sidebarOpen}
+        choice={sidebarChoice}
+        open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onLoadScript={loadScript}
         onNew={handleNew}
-        onDelete={deleteScript}
+        onDelete={handleDelete}
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
+        <h1 className="sr-only">ReadScript web app</h1>
         <EditorTopBar
+          sidebarChoice={sidebarChoice}
           sidebarOpen={sidebarOpen}
           hasContent={hasContent}
           wordCount={wordCount}

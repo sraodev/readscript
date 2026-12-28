@@ -6,6 +6,7 @@ import { ReadScriptLogo } from "@/components/ReadScriptLogo";
 import { Download, PanelLeftClose, PanelLeftOpen, Hash, ListOrdered, Eraser } from "lucide-react";
 
 interface EditorTopBarProps {
+  sidebarChoice: boolean | null;
   sidebarOpen: boolean;
   hasContent: boolean;
   wordCount: number;
@@ -18,7 +19,7 @@ interface EditorTopBarProps {
   onStart: () => void;
 }
 
-export function EditorTopBar({ sidebarOpen, hasContent, wordCount, readMins, onToggleSidebar, onInsertHeading, onNumberLines, onClearAll, onExport, onStart }: EditorTopBarProps) {
+export function EditorTopBar({ sidebarChoice, sidebarOpen, hasContent, wordCount, readMins, onToggleSidebar, onInsertHeading, onNumberLines, onClearAll, onExport, onStart }: EditorTopBarProps) {
   return (
     <div className="flex items-center justify-between border-b border-white/[0.06] px-3 py-2 sm:px-5">
       {/* Left: sidebar toggle + logo */}
@@ -31,8 +32,9 @@ export function EditorTopBar({ sidebarOpen, hasContent, wordCount, readMins, onT
           {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
         </button>
 
-        {!sidebarOpen && (
-          <Link href="/" className="pl-0.5 animate-fade-in transition-opacity hover:opacity-80">
+        {/* The sidebar has the logo too. Until it is opened or closed, CSS shows the one that fits the screen. */}
+        {!sidebarChoice && (
+          <Link href="/" className={`pl-0.5 transition-opacity hover:opacity-80 ${sidebarChoice === null ? "md:hidden" : ""}`}>
             <ReadScriptLogo compact />
           </Link>
         )}

@@ -9,18 +9,20 @@ import { formatRelativeTime } from "@/lib/format-time";
 interface SidebarProps {
   scripts: Script[];
   activeScriptId: string | null;
-  sidebarOpen: boolean;
+  /** What the reader chose. Null until then: CSS shows it where there is room, also before the code has loaded. */
+  choice: boolean | null;
+  open: boolean;
   onClose: () => void;
   onLoadScript: (id: string) => void;
   onNew: () => void;
-  onDelete: (id: string) => void;
+  onDelete: (script: Script) => void;
 }
 
-export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadScript, onNew, onDelete }: SidebarProps) {
+export function Sidebar({ scripts, activeScriptId, choice, open, onClose, onLoadScript, onNew, onDelete }: SidebarProps) {
   return (
     <>
       {/* Mobile backdrop */}
-      {sidebarOpen && (
+      {choice && (
         <div
           className="fixed inset-0 z-30 bg-black/60 md:hidden"
           onClick={onClose}
@@ -28,11 +30,10 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-white/[0.04] bg-[#0a0a0a] transition-transform duration-300 md:relative md:z-auto md:translate-x-0 md:bg-white/[0.015] ${
-          sidebarOpen
-            ? "translate-x-0"
-            : "-translate-x-full md:w-0 md:overflow-hidden md:border-r-0"
-        }`}
+        inert={!open}
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-white/[0.04] bg-[#0a0a0a] transition-transform duration-300 motion-reduce:transition-none md:relative md:z-auto md:translate-x-0 md:bg-white/[0.015] ${
+          choice ? "translate-x-0" : "-translate-x-full"
+        } ${choice === false ? "md:w-0 md:overflow-hidden md:border-r-0" : ""}`}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-4">
@@ -42,7 +43,7 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
           <button
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-lg p-1.5 text-white/60 transition-colors hover:bg-white/5 hover:text-white md:hidden"
+            className="-m-1.5 rounded-lg p-3 text-white/60 transition-colors hover:bg-white/5 hover:text-white md:hidden"
           >
             <X size={16} />
           </button>
@@ -61,45 +62,44 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
         </div>
 
         {/* Script list */}
-        <div className="flex-1 overflow-y-auto px-2 pb-2 teleprompter-scroll">
-          <div className="flex flex-col gap-px">
-            {scripts.map((s) => {
-              const isActive = s.id === activeScriptId;
-              const timeAgo = formatRelativeTime(new Date(s.updatedAt));
+        <ul className="flex flex-1 flex-col gap-px overflow-y-auto px-2 pb-2 teleprompter-scroll">
+          {scripts.map((s) => {
+            const isActive = s.id === activeScriptId;
+            const name = s.title || "Untitled";
 
-              return (
-                <div
-                  key={s.id}
-                  className={`group relative cursor-pointer rounded-lg px-2 py-2.5 text-left transition-colors duration-150 ${
+            return (
+              <li key={s.id} className="group relative">
+                <button
+                  onClick={() => onLoadScript(s.id)}
+                  aria-current={isActive || undefined}
+                  className={`block w-full cursor-pointer rounded-lg py-2.5 pr-12 pl-2 text-left transition-colors duration-150 ${
                     isActive
                       ? "bg-white/[0.08]"
-                      : "hover:bg-white/[0.06] active:bg-white/[0.08]"
+                      : "group-hover:bg-white/[0.06] active:bg-white/[0.08]"
                   }`}
-                  onClick={() => onLoadScript(s.id)}
                 >
-                  <div
-                    className={`truncate text-sm font-medium leading-snug transition-colors duration-150 ${
+                  <span
+                    className={`block truncate text-sm font-medium leading-snug transition-colors duration-150 ${
                       isActive ? "text-white" : "text-[#b7b8c1] group-hover:text-white"
                     }`}
                   >
-                    {s.title || "Untitled"}
-                  </div>
-                  <div className="mt-0.5 truncate text-[13px] text-[#a1a1aa]">{timeAgo}</div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDelete(s.id);
-                    }}
-                    className="absolute right-1.5 top-1.5 hidden h-6 w-6 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-red-500/20 hover:text-red-400 group-hover:flex"
-                    title="Delete"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                    {name}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[13px] text-[#a1a1aa]">{formatRelativeTime(new Date(s.updatedAt))}</span>
+                </button>
+                {/* Waits for the mouse or the keyboard. A touch screen has neither, so there it always shows. */}
+                <button
+                  onClick={() => onDelete(s)}
+                  aria-label={`Delete ${name}`}
+                  title="Delete"
+                  className="absolute top-1/2 right-1 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-white/60 opacity-0 transition-colors group-hover:opacity-100 hover:bg-red-500/20 hover:text-red-400 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </aside>
     </>
   );
