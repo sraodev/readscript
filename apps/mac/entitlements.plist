@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Electron's JavaScript engine needs this. -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <!-- Without an Apple Developer certificate, macOS would refuse Electron's own frameworks. -->
+  <key>com.apple.security.cs.disable-library-validation</key>
+  <true/>
+  <!-- Follow my voice. -->
+  <key>com.apple.security.device.audio-input</key>
+  <true/>
+</dict>
+</plist>

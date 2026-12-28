@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>dev.readscript.mac.helper</string>
+  <key>CFBundleName</key>
+  <string>ReadScriptHelper</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>ReadScript listens to your voice so the script can follow you.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>ReadScript recognises the words you say so the script can follow you.</string>
+</dict>
+</plist>

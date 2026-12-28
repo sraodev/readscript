@@ -1,0 +1,71 @@
+{
+  "name": "readscript-desktop",
+  "productName": "ReadScript",
+  "version": "0.1.0",
+  "description": "ReadScript teleprompter for Mac",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "renderer": "npm --prefix ../web run build:mac",
+    "helper": "./helper/build.sh",
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "npm run renderer && npm run helper && electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.readscript.mac",
+    "files": [
+      "src/**/*.js",
+      "!src/**/*.test.js",
+      "assets/*.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/out-mac",
+        "to": "renderer"
+      },
+      {
+        "from": "build/ReadScriptHelper",
+        "to": "ReadScriptHelper"
+      }
+    ],
+    "electronLanguages": [
+      "en"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": true,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "ReadScript listens to your voice so the script can follow you.",
+        "NSSpeechRecognitionUsageDescription": "ReadScript recognises the words you say so the script can follow you."
+      },
+      "entitlements": "entitlements.plist",
+      "entitlementsInherit": "entitlements.plist"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "dmg": {
+      "artifactName": "ReadScript.${ext}"
+    }
+  },
+  "license": "MIT"
+}
