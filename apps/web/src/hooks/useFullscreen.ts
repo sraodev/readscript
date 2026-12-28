@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const neverChanges = () => () => {};
 
 export function useFullscreen() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // Safari on the iPhone has no full screen for a page.
+  const isSupported = useSyncExternalStore(neverChanges, () => document.fullscreenEnabled, () => true);
 
   useEffect(() => {
     const handler = () => setIsFullscreen(!!document.fullscreenElement);
@@ -45,5 +49,5 @@ export function useFullscreen() {
     }
   }, []);
 
-  return { rootRef, isFullscreen, toggle, exit };
+  return { rootRef, isSupported, isFullscreen, toggle, exit };
 }

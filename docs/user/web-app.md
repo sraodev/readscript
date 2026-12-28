@@ -6,7 +6,7 @@ Text pasted from Google Docs or Notion loses its leftover formatting. Its headin
 
 A line that starts with `#`, or is all in capitals, becomes a heading. Headings split the script into sections you can jump between.
 
-Press **Start** to read. The web app scrolls at the speed you set and does not listen to your voice.
+Press **Start** to read. The web app scrolls at the speed you set and does not listen to your voice. The screen stays on while the script moves.
 
 ## Keys while you read
 

@@ -120,6 +120,11 @@ body {
   animation: modeExit 0.25s ease-in both;
 }
 
+/* For people who asked for less motion, everything is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-slide-up, .animate-slide-in, .animate-count, .animate-mode-enter, .animate-mode-exit { animation: none; }
+}
+
 /* Custom scrollbar for editor */
 .editor-scroll::-webkit-scrollbar {
   width: 4px;

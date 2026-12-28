@@ -36,6 +36,7 @@ export interface ControlsBarProps {
   textAlign: TextAlign;
   mirrorMode: boolean;
   flipVertical: boolean;
+  canFullscreen: boolean;
   isFullscreen: boolean;
   showSections: boolean;
   hasSections: boolean;
@@ -66,6 +67,7 @@ export default function ControlsBar({
   textAlign,
   mirrorMode,
   flipVertical,
+  canFullscreen,
   isFullscreen,
   showSections,
   hasSections,
@@ -84,7 +86,7 @@ export default function ControlsBar({
 }: ControlsBarProps) {
   return (
     <div
-      className={`fixed bottom-3 left-1/2 z-20 w-max max-w-[calc(100%-1rem)] transition-opacity duration-500 sm:bottom-6 ${
+      className={`fixed bottom-3 left-1/2 z-20 w-max max-w-[calc(100%-1rem)] transition-opacity max-sm:w-full max-sm:max-w-[min(calc(100%-1rem),28rem)] duration-500 sm:bottom-6 ${
         visible ? "opacity-100" : "opacity-0 pointer-events-none"
       }`}
       style={{
@@ -98,8 +100,9 @@ export default function ControlsBar({
           .join(" "),
       }}
     >
+      {/* Wide enough for a finger: on a phone the buttons share the row, on other touch screens they are larger. */}
       <div
-        className={`flex flex-wrap items-center justify-center gap-1 rounded-2xl border px-2 py-2 backdrop-blur-xl animate-slide-up max-[350px]:gap-px max-[350px]:px-1 sm:gap-1.5 sm:px-3 [&>button]:cursor-pointer ${theme.ctrlBg}`}
+        className={`flex items-center justify-center gap-1 rounded-2xl border px-2 py-2 backdrop-blur-xl animate-slide-up max-sm:gap-px max-sm:px-1 sm:gap-1.5 sm:px-3 [&_svg]:mx-auto [&>button]:cursor-pointer max-sm:[&>button]:h-10 max-sm:[&>button]:flex-1 max-sm:[&>button]:p-0 sm:pointer-coarse:[&>button]:size-9 sm:pointer-coarse:[&>button]:p-0 ${theme.ctrlBg}`}
       >
         <button
           onClick={onTogglePlay}
@@ -192,17 +195,19 @@ export default function ControlsBar({
         </button>
 
         {/* Fullscreen */}
-        <button
-          onClick={onToggleFullscreen}
-          className={`shrink-0 rounded-lg p-1.5 transition-colors ${
-            isFullscreen
-              ? theme.ctrlActive
-              : `${theme.ctrlText} ${theme.ctrlHover}`
-          }`}
-          title="Full screen (F)"
-        >
-          {isFullscreen ? <Minimize size={14} /> : <Maximize size={14} />}
-        </button>
+        {canFullscreen && (
+          <button
+            onClick={onToggleFullscreen}
+            className={`shrink-0 rounded-lg p-1.5 transition-colors ${
+              isFullscreen
+                ? theme.ctrlActive
+                : `${theme.ctrlText} ${theme.ctrlHover}`
+            }`}
+            title="Full screen (F)"
+          >
+            {isFullscreen ? <Minimize size={14} /> : <Maximize size={14} />}
+          </button>
+        )}
 
         <div className={`h-5 w-px ${theme.ctrlDivider}`} />
 

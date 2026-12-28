@@ -42,7 +42,7 @@ function Capsule({ children }: { children: ReactNode }) {
  * Only the few a first look needs. The app has them all, and here the rest still have their keys.
  */
 export default function GlassControls(props: ControlsBarProps) {
-  const { isPlaying, scrollSpeed, fontSize, mirrorMode, flipVertical, isFullscreen } = props;
+  const { isPlaying, scrollSpeed, fontSize, mirrorMode, flipVertical, canFullscreen, isFullscreen } = props;
 
   return (
     <div
@@ -86,13 +86,15 @@ export default function GlassControls(props: ControlsBarProps) {
       </button>
 
       <div className="flex items-center gap-1.5 sm:gap-2.5">
-        <Round title="Full screen (F)" on={isFullscreen} onClick={props.onToggleFullscreen}>
-          {isFullscreen ? <Minimize {...ICON} /> : <Maximize {...ICON} />}
-        </Round>
+        {canFullscreen && (
+          <Round title="Full screen (F)" on={isFullscreen} onClick={props.onToggleFullscreen}>
+            {isFullscreen ? <Minimize {...ICON} /> : <Maximize {...ICON} />}
+          </Round>
+        )}
         <Round title="Settings" onClick={props.onOpenSettings}>
           <Settings {...ICON} />
         </Round>
-        <Round title="Back to the start" onClick={props.onReset} className="max-lg:hidden">
+        <Round title="Back to the start" onClick={props.onReset} className={canFullscreen ? "max-lg:hidden" : ""}>
           <RotateCcw {...ICON} />
         </Round>
       </div>

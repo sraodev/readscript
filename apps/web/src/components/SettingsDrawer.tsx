@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { Settings } from "@/store";
 import { X } from "lucide-react";
 
@@ -23,6 +24,15 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
     ? "text-black/60 hover:text-black hover:bg-black/5"
     : "text-white/60 hover:text-white hover:bg-white/5";
 
+  // The cursor moves into the drawer, and back to where it was.
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const before = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
+    return () => before?.focus({ preventScroll: true });
+  }, [open]);
+
   if (!open) return null;
 
   return (
@@ -38,16 +48,19 @@ export default function SettingsDrawer({ open, onClose, isLightBg, settings, upd
 
       {/* Drawer */}
       <div
+        role="dialog"
+        aria-labelledby="settings-title"
         className={`fixed right-0 top-0 z-40 h-full w-72 max-w-[85vw] ${bgPanel} backdrop-blur-xl animate-slide-in border-l ${borderClass}`}
       >
         <div className="flex h-full flex-col">
           {/* Header */}
           <div className={`flex items-center justify-between border-b ${borderClass} px-5 py-4`}>
-            <h2 className={`text-sm font-semibold ${textClass}`}>Settings</h2>
+            <h2 id="settings-title" className={`text-sm font-semibold ${textClass}`}>Settings</h2>
             <button
+              ref={closeRef}
               onClick={onClose}
               aria-label="Close settings"
-              className={`rounded-lg p-1.5 transition-colors ${closeBtn}`}
+              className={`-m-1.5 rounded-lg p-3 transition-colors ${closeBtn}`}
             >
               <X size={16} />
             </button>

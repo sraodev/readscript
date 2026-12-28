@@ -8,6 +8,7 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
 import { usePageScroll } from "@/hooks/usePageScroll";
 import { useFullscreen } from "@/hooks/useFullscreen";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import { useAutoHideControls } from "@/hooks/useAutoHideControls";
 import { useSmartLines } from "@/hooks/useSmartLines";
 import {
@@ -130,8 +131,10 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
   const cueColor = preview && !isLight ? "#b8afff" : highlightColor;
 
   // --- Hooks ---
-  const { rootRef, isFullscreen, toggle: toggleFullscreen, exit: exitFullscreen } =
+  const { rootRef, isSupported: canFullscreen, isFullscreen, toggle: toggleFullscreen, exit: exitFullscreen } =
     useFullscreen();
+
+  useWakeLock(isPlaying && !preview);
 
   const { visible: showControls, resetTimer: resetControlsTimer } =
     useAutoHideControls();
@@ -353,9 +356,10 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
 
   const controlsVisible = (showControls || preview) && !countdownState.isActive;
   const Controls = preview ? GlassControls : ControlsBar;
+  const Page = preview ? "div" : "main";
 
   return (
-    <div className={preview ? "relative h-full [contain:paint]" : "fixed inset-0 z-50 animate-mode-enter"}>
+    <Page className={preview ? "relative h-full [contain:paint]" : "fixed inset-0 z-50 animate-mode-enter"}>
     <div
       ref={rootRef}
       className="absolute inset-0 select-none"
@@ -491,6 +495,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
       {/* ───── Scrolling text ───── */}
       <div
         ref={containerRef}
+        {...(!preview && { role: "region", "aria-label": "Script", tabIndex: 0 })}
         className={`absolute inset-0 ${preview ? "overflow-hidden" : "teleprompter-scroll overflow-y-auto overflow-x-hidden"}`}
         style={preview ? {
           // Until the page has been measured, CSS works out the same size, so the first lines show at once.
@@ -499,7 +504,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
         } : { fontSize }}
       >
         {/* The page starts and ends with a line on the marker. Half a line is the space around it and half its height. */}
-        <div style={{ height: preview ? `calc(33% - ${0.2 + lineHeight / 2}em)` : "33%" }} />
+        <div style={{ height: `calc(33% - ${0.2 + lineHeight / 2}em)` }} />
 
         <div
           className={`mx-auto flex flex-col ${alignClass}`}
@@ -529,7 +534,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
           ))}
         </div>
 
-        <div style={{ height: preview ? `calc(67% - ${0.2 + lineHeight / 2}em)` : "67%" }} />
+        <div style={{ height: `calc(67% - ${0.2 + lineHeight / 2}em)` }} />
       </div>
 
       {/* ───── Progress bar ───── */}
@@ -581,6 +586,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
         textAlign={textAlign}
         mirrorMode={mirrorMode}
         flipVertical={flipVertical}
+        canFullscreen={canFullscreen}
         isFullscreen={isFullscreen}
         showSections={showSections}
         hasSections={sections.length > 0}
@@ -661,6 +667,6 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
         isLightBg={isLight}
       />
     </div>
-    </div>
+    </Page>
   );
 }
