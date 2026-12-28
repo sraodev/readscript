@@ -1,0 +1,28 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out private scripts. For a security problem, read SECURITY.md instead.
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options: [Web app, Mac app, Website]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: For the web, your browser and its version. For the Mac, the app version, your macOS version and your Mac model.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened
+      description: The steps, what you expected and what you saw instead.
+    validations:
+      required: true
