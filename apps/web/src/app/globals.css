@@ -222,3 +222,66 @@ body {
 .guide th { padding: 0.5rem 1rem 0.5rem 0; text-align: left; font-weight: 500; color: #a1a1aa; }
 .guide td { border-top: 1px solid rgb(255 255 255 / 10%); padding: 0.625rem 1rem 0.625rem 0; vertical-align: top; }
 .guide td:first-child { width: 34%; color: #fff; }
+
+/* Scrolling the home page. A step is a dot on a line, side by side or one below the other. */
+.scroll-steps { position: relative; }
+.scroll-steps::before {
+  content: "";
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  width: 1px;
+  background: #ef3934;
+  transform-origin: top left;
+}
+.scroll-steps li { position: relative; padding: 0 0 2.5rem 2.25rem; }
+.scroll-steps li::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ef3934;
+}
+@media (min-width: 48rem) {
+  .scroll-steps::before { inset: 5px 0 auto; width: auto; height: 1px; }
+  .scroll-steps li { padding: 2.25rem 0 0; }
+  .scroll-steps li::before { top: 0; }
+}
+
+@keyframes scrollRise { from { transform: translateY(105%); } }
+@keyframes scrollArrive { from { opacity: 0; transform: translateY(56px); } }
+@keyframes scrollLight { from { opacity: 0.16; } }
+@keyframes scrollPanel { from { clip-path: inset(0 4% round 48px 48px 0 0); } to { clip-path: inset(0 0 round 48px 48px 0 0); } }
+@keyframes scrollDrawDown { from { transform: scaleY(0); } }
+@keyframes scrollDrawAcross { from { transform: scaleX(0); } }
+
+/* Browsers without scroll timelines, and people who asked for less motion, get the finished page. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .scroll-rise { animation: scrollRise ease-out both; animation-range: entry 0% cover 26%; }
+    .scroll-arrive { animation: scrollArrive ease-out both; animation-range: entry 0% cover 24%; }
+    .scroll-light { animation: scrollLight linear both; animation-range: cover 12% cover 36%; }
+    .scroll-panel { animation: scrollPanel linear both; animation-range: entry 0% entry 70%; }
+    .scroll-rise, .scroll-arrive, .scroll-light, .scroll-panel { animation-timeline: view(); }
+
+    .scroll-words { view-timeline: --words; }
+    .scroll-words > [style] {
+      animation: scrollLight linear both;
+      animation-timeline: --words;
+      animation-range: cover calc(20% + var(--at) * 32%) cover calc(26% + var(--at) * 32%);
+    }
+
+    .scroll-steps { view-timeline: --steps; }
+    .scroll-steps::before { animation: scrollDrawDown linear both; animation-timeline: --steps; animation-range: cover 20% cover 56%; }
+    .scroll-steps li {
+      animation: scrollLight linear both;
+      animation-timeline: --steps;
+      animation-range: cover calc(18% + var(--at) * 36%) cover calc(24% + var(--at) * 36%);
+    }
+    @media (min-width: 48rem) {
+      .scroll-steps::before { animation-name: scrollDrawAcross; }
+    }
+  }
+}

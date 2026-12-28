@@ -21,13 +21,13 @@ interface SiteShellProps {
 
 /** The menu above and the footer below every page of the website. */
 export function SiteShell({ path, children }: SiteShellProps) {
-  // On the home page the menu lies over the reader, which fills the screen and has its own button below.
+  // On the home page the menu stays in view, over the reader first, which has its own button below.
   // Where the links would not fit beside the logo, only the footer has them.
   const home = path === "/";
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-[#07070a] font-sans text-white">
-      <header className={`${home ? "absolute inset-x-0 top-0 z-30 px-4 sm:px-6" : COLUMN} flex flex-wrap items-center justify-between gap-x-8 pt-3 sm:h-16 sm:pt-0`}>
+      <header className={`${home ? "fixed inset-x-0 top-0 z-30 bg-linear-to-b from-[#07070a] from-75% to-transparent px-4 sm:px-6" : COLUMN} flex flex-wrap items-center justify-between gap-x-8 pt-3 sm:h-16 sm:pt-0`}>
         <Link href="/" aria-label="ReadScript home" className="flex h-11 items-center">
           <ReadScriptLogo compact />
         </Link>

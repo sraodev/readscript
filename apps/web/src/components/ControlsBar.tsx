@@ -84,7 +84,7 @@ export default function ControlsBar({
 }: ControlsBarProps) {
   const preview = !onExit;
   const playStyle = preview
-    ? "flex h-10 min-w-10 items-center justify-center gap-2 rounded-[10px] bg-[#b8a1ff] px-2 text-sm font-semibold text-[#160e26] hover:bg-[#c8b5ff] sm:px-3"
+    ? "flex h-10 min-w-10 items-center justify-center gap-2 rounded-[10px] bg-[#df312c] px-2 text-sm font-semibold text-white hover:bg-[#c92a25] sm:px-3"
     : `rounded-xl p-2 ${isFinished ? "text-green-400 bg-green-400/10" : `${theme.ctrlText} ${theme.ctrlHover}`}`;
 
   return (
@@ -118,7 +118,7 @@ export default function ControlsBar({
           {preview && (
             <>
               <span className="hidden min-[390px]:inline">{isPlaying ? "Pause" : "Play"}</span>
-              <kbd className="hidden rounded border border-black/20 px-1.5 py-0.5 font-sans text-[11px] font-medium leading-none text-black/70 sm:inline">Space</kbd>
+              <kbd className="hidden rounded border border-white/40 px-1.5 py-0.5 font-sans text-[11px] font-medium leading-none sm:inline">Space</kbd>
             </>
           )}
         </button>
