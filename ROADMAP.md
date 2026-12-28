@@ -16,4 +16,4 @@ There are no promised dates.
 
 ## Known problems
 
-- An `.rtf` file dropped on the web app shows its formatting codes. Save it as `.docx` or `.txt` first.
+- An `.rtf` file shows its formatting codes in both apps. Save it as `.docx` or `.txt` first.

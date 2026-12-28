@@ -6,30 +6,8 @@ Small, tested changes are welcome. You can work on the web app on any computer. 
 
 1. For anything larger than a small fix, open an issue first and say how you would do it.
 2. Fork the repository and create a branch.
-3. Keep the change to one thing, and run the checks below.
+3. Keep the change to one thing, and run the checks in the [development guide](./docs/operations/development.md). GitHub runs the same ones on every pull request.
 4. Open a pull request that says what was wrong, what you changed and how you checked it.
-
-## Checks
-
-These are the same checks that run on every pull request.
-
-```bash
-cd apps/web
-npm ci
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
-
-```bash
-cd apps/mac
-npm ci
-npm test
-npm run dist
-```
-
-To try the Mac app without building the installer, run `npm run renderer && npm run helper && npm start` in `apps/mac`.
 
 ## What we look for
 
@@ -40,4 +18,4 @@ To try the Mac app without building the installer, run `npm run renderer && npm 
 - Say what you could not check, such as Safari or a Mac without a notch.
 - Never commit keys, or scripts that belong to someone else.
 
-By contributing you agree that your work is released under the [MIT license](LICENSE.txt). Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+By contributing you agree that your work is released under the [MIT license](./LICENSE). Please follow the [code of conduct](./CODE_OF_CONDUCT.md).

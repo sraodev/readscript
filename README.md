@@ -1,52 +1,50 @@
-# ReadScript
+<p align="center">
+  <a href="https://readscript.pages.dev">
+    <img src="./apps/web/src/app/icon.svg" width="80" height="80" alt="ReadScript logo" />
+  </a>
+</p>
 
-**A teleprompter for your browser and your Mac.**
+<h1 align="center">ReadScript</h1>
 
-Your script sits beside the camera and moves at your pace. On a Mac it follows your voice.
+<p align="center">A teleprompter for your browser and your Mac.</p>
 
-[![CI](https://github.com/sraodev/readscript/actions/workflows/ci.yml/badge.svg)](https://github.com/sraodev/readscript/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.txt)
+<p align="center">
+  <a href="https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg"><strong>Download for Mac</strong></a> ·
+  <a href="https://readscript.pages.dev/app">Web app</a> ·
+  <a href="./docs/README.md">Docs</a> ·
+  <a href="./ROADMAP.md">Roadmap</a>
+</p>
 
-[Open the web app](https://readscript.pages.dev/app) · [Download for Mac](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
+<p align="center">
+  <a href="https://readscript.pages.dev">
+    <img src="./.github/readme/hero.webp" width="100%" alt="ReadScript for Mac: a speech open in the script window, and its first lines showing in the camera notch above" />
+  </a>
+</p>
 
-![The ReadScript home page, with a script open in the Mac's camera notch](media/home.png)
+ReadScript scrolls your script while you talk, so you can keep your eyes near the camera. On a Mac it opens out of the camera notch and follows your voice.
 
-## The apps
+There is a web app that runs in your browser and a full app for the Mac. An Android app is planned, but nothing is built yet.
 
-| App | Status | Runs on |
-|---|---|---|
-| Web | [Live](https://readscript.pages.dev/app) | A current browser. Checked in Chrome only so far |
-| Mac | [0.1.0](https://github.com/sraodev/readscript-mac/releases) | Apple silicon, macOS 13 or later |
-| Android | Planned, not started | |
+## What you get
 
-The Mac app is not signed with an Apple certificate yet, so macOS blocks it the first time.
-[How to open it](https://github.com/sraodev/readscript-mac#open-it-the-first-time).
+- **It follows your voice.** On a Mac, the script moves as you speak and waits when you stop. In the browser it scrolls at the speed you set.
+- **The Island.** On a Mac, the script opens from the camera notch and stays above your other apps.
+- **Full screen and glass.** Fill the screen with the script, or mirror it for a teleprompter with glass.
+- **Lines that break where you pause.** Long sentences become short lines that are easy to read aloud.
+- **Your files.** Open PDF, Word, text and Markdown files, or a public Google Docs link.
+- **No account.** Your scripts stay in your browser or on your Mac. See [what leaves your computer](./docs/user/privacy.md).
 
-![The script window of ReadScript for Mac](media/mac-app.png)
+## Install
 
-## What it does
+| Platform | How to get it | What it needs |
+| --- | --- | --- |
+| Mac | [Download ReadScript.dmg](https://github.com/sraodev/readscript-mac/releases/latest/download/ReadScript.dmg) | Apple silicon, macOS 13 or later |
+| Web | [Open the web app](https://readscript.pages.dev/app) | A current browser. Only Chrome has been checked |
+| Android | Planned | |
 
-| Feature | Web | Mac |
-|---|:-:|:-:|
-| Follows your voice, and waits when you stop | | ✓ |
-| Opens from the camera notch as an Island, over other apps | | ✓ |
-| Full screen | ✓ | ✓ |
-| Scrolls at the speed you set | ✓ | ✓ |
-| Breaks lines where you would pause | ✓ | ✓ |
-| Opens PDF, Word, text and Markdown files, or a public Google Docs link | ✓ | ✓ |
-| Mirrors the text for teleprompter glass | ✓ | ✓ |
-| Counts you in | ✓ | ✓ |
-| Jumps between sections | ✓ | |
+macOS blocks the Mac app the first time, because it is not signed with an Apple certificate yet. To allow it, open System Settings, choose Privacy & Security, then Open Anyway. The [install guide](./docs/user/install.md) has every step.
 
-## Your scripts stay with you
-
-There is no account and no ReadScript server. Scripts are saved in your browser, or on your Mac.
-
-- A Google Docs link is fetched straight from Google.
-- Your Mac recognises your speech itself when it supports your language. Otherwise Apple's servers do.
-- readscript.pages.dev counts visits with Google Analytics. The Mac app and copies you run yourself do not.
-
-## Run it yourself
+### Run it from source
 
 You need Node.js 22.18 or later.
 
@@ -57,28 +55,37 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. The web app is at `/app`.
+Then open http://localhost:3000. To build the Mac app, follow the [development guide](./docs/operations/development.md).
 
-The Mac app also needs an Apple silicon Mac with the Xcode Command Line Tools. Install the web app's packages first, as above, because the Mac app shows screens from `apps/web`.
+## What's the catch?
 
-```bash
-cd ../mac
-npm ci
-npm run dist
-```
+ReadScript is free, with no account and no paid plan. It is also young, so know this before you rely on it:
 
-This writes `dist/ReadScript.dmg`.
+- The Mac app is version 0.1.0. It does not update itself.
+- The web app cannot follow your voice.
+- The web app saves scripts in one browser. If you clear that browser's site data, they are gone. Export the ones you want to keep.
 
-## Where things are
+## Documentation
 
-| Folder | What it holds |
-|---|---|
-| [`apps/web`](apps/web) | The website, the web app and the Mac app's screens. Next.js and TypeScript |
-| [`apps/mac`](apps/mac) | The Mac app. Electron, with a small Swift helper for the notch and your voice |
-| [`docs`](docs) | [How the parts fit together](docs/ARCHITECTURE.md) and [how to release](docs/RELEASING.md) |
+- [Install and open it the first time](./docs/user/install.md)
+- [Use the Mac app](./docs/user/mac-app.md)
+- [Use the web app](./docs/user/web-app.md)
+- [What leaves your computer](./docs/user/privacy.md)
 
-## Help
+[All docs](./docs/README.md) has the full list, including how the code fits together.
 
-Found a bug or have an idea? [Open an issue](https://github.com/sraodev/readscript/issues/new/choose). For a security problem, read [SECURITY.md](SECURITY.md) first.
+## Contributing
 
-[MIT license](LICENSE.txt)
+Small, tested fixes are the easiest to accept. For anything larger, open an issue first.
+
+- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before you open a pull request.
+- [Report a bug or suggest a feature](https://github.com/sraodev/readscript/issues/new/choose).
+- Report security problems the way [SECURITY.md](./SECURITY.md) describes.
+
+## License
+
+The source code is under the [MIT License](./LICENSE).
+
+## Name and forks
+
+The MIT License covers the code. It does not cover the ReadScript name or logo. If you publish a fork, give it its own name and icon, and say that it is not the official ReadScript.

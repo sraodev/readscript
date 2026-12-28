@@ -1,0 +1,2 @@
+# Keep one kind of line ending, so a change made on Windows does not touch every line.
+* text=auto eol=lf

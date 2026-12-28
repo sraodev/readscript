@@ -1,0 +1,15 @@
+# What leaves your computer
+
+There is no account and no ReadScript server. Scripts are saved in your browser, or on your Mac.
+
+| What | Where it goes |
+| --- | --- |
+| Your scripts | Nowhere. They stay on your computer |
+| Files you open | Nowhere. They are read on your computer |
+| A Google Docs link | Straight to Google, which sends the document back |
+| Your voice, in the Mac app | Your Mac recognises it when it supports your language. Otherwise macOS sends the audio to Apple |
+| Visits to readscript.pages.dev | Google Analytics |
+
+The Mac app and copies you run yourself do not use Google Analytics.
+
+[SECURITY.md](../../SECURITY.md) says what each app can reach and lists the known limits.
