@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ReadScriptLogo } from "@/components/ReadScriptLogo";
-import { Plus, FileText, Trash2, X } from "lucide-react";
+import { Trash2, X } from "lucide-react";
 import type { Script } from "@/store";
 import { formatRelativeTime } from "@/lib/format-time";
 
@@ -51,18 +51,17 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
         <div className="mx-4 h-px bg-white/[0.06]" />
 
         {/* New script */}
-        <div className="px-2.5 pt-2.5 pb-1.5">
+        <div className="p-2">
           <button
             onClick={onNew}
-            className="flex w-full items-center gap-2 rounded-lg border border-dashed border-white/[0.18] px-3 py-2 text-sm text-[#b7b8c1] transition-all hover:border-white/30 hover:bg-white/[0.04] hover:text-white"
+            className="w-full rounded-lg border border-dashed border-white/[0.18] px-[7px] py-2 text-left text-sm text-[#b7b8c1] transition-colors hover:border-white/30 hover:bg-white/[0.04] hover:text-white"
           >
-            <Plus size={15} />
             New script
           </button>
         </div>
 
         {/* Script list */}
-        <div className="flex-1 overflow-y-auto px-2.5 pb-2.5 teleprompter-scroll">
+        <div className="flex-1 overflow-y-auto px-2 pb-2 teleprompter-scroll">
           <div className="flex flex-col gap-px">
             {scripts.map((s) => {
               const isActive = s.id === activeScriptId;
@@ -71,33 +70,21 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
               return (
                 <div
                   key={s.id}
-                  className={`group relative cursor-pointer rounded-lg px-3 py-2.5 text-left transition-all duration-150 ${
+                  className={`group relative cursor-pointer rounded-lg px-2 py-2.5 text-left transition-colors duration-150 ${
                     isActive
-                      ? "bg-white/[0.08] shadow-sm shadow-white/[0.02]"
+                      ? "bg-white/[0.08]"
                       : "hover:bg-white/[0.06] active:bg-white/[0.08]"
                   }`}
                   onClick={() => onLoadScript(s.id)}
                 >
-                  <div className="flex items-start gap-2.5">
-                    <FileText
-                      size={14}
-                      className={`mt-0.5 shrink-0 transition-colors duration-150 ${isActive ? "text-white/70" : "text-white/50 group-hover:text-white/70"}`}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div
-                        className={`truncate text-sm font-medium leading-snug transition-colors duration-150 ${
-                          isActive ? "text-white" : "text-[#b7b8c1] group-hover:text-white"
-                        }`}
-                      >
-                        {s.title || "Untitled"}
-                      </div>
-                      <div className="mt-0.5 truncate text-[13px] text-[#a1a1aa]">
-                        {timeAgo}
-                        {s.content.length > 0 &&
-                          ` · ${s.content.trim().split(/\s+/).length} words`}
-                      </div>
-                    </div>
+                  <div
+                    className={`truncate text-sm font-medium leading-snug transition-colors duration-150 ${
+                      isActive ? "text-white" : "text-[#b7b8c1] group-hover:text-white"
+                    }`}
+                  >
+                    {s.title || "Untitled"}
                   </div>
+                  <div className="mt-0.5 truncate text-[13px] text-[#a1a1aa]">{timeAgo}</div>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -111,20 +98,6 @@ export function Sidebar({ scripts, activeScriptId, sidebarOpen, onClose, onLoadS
                 </div>
               );
             })}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="border-t border-white/[0.06] px-4 py-2.5 pointer-coarse:hidden">
-          <div className="flex items-center gap-2 text-[13px] text-[#a1a1aa]">
-            <kbd className="rounded border border-white/[0.16] px-1 py-0.5 font-mono text-xs">
-              Space
-            </kbd>
-            <span>play</span>
-            <kbd className="rounded border border-white/[0.16] px-1 py-0.5 font-mono text-xs">
-              Esc
-            </kbd>
-            <span>exit</span>
           </div>
         </div>
       </aside>

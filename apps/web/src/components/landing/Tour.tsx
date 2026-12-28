@@ -186,7 +186,7 @@ export function Tour() {
       <section aria-labelledby="sources-title" className={`${SECTION} pb-0`}>
         <Headline id="sources-title">Start with the script you have</Headline>
         <p className="scroll-arrive mt-4 max-w-[560px] text-lg leading-relaxed text-pretty text-[#b7b8c1]">
-          Drop in a file, paste a Google Docs link, or paste the text. Leftover formatting is cleaned up.
+          Leftover formatting is cleaned up.
         </p>
         <ul className="mx-auto mt-[clamp(40px,5vw,72px)] grid max-w-[1160px] grid-cols-3 pb-[4%] sm:grid-cols-6">
           {SOURCES.map(({ name, tilt, drop }, index) => (

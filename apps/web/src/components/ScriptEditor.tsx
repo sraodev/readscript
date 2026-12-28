@@ -140,25 +140,23 @@ export default function ScriptEditor({ onStart }: ScriptEditorProps) {
   };
 
   const loadSample = () => {
-    importScript("Welcome Speech — Demo", `Good evening, everyone. Thank you for being here tonight.
+    importScript("Welcome speech", `Good evening, everyone. Thank you for being here tonight.
 
-I want to talk about what happens before you speak. The hours of rehearsal. The index cards you never use. The laptop balanced on a stack of books.
+I want to talk about what happens before you speak. There are hours of rehearsal, index cards you never use, and a laptop balanced on a stack of books.
 
-We built ReadScript because every speaker deserves better.
+Tonight I am reading from ReadScript, a free teleprompter that runs in your browser.
 
-Drop your script in — PDF, Google Docs, Notion, anything. It cleans the formatting for you.
+You can open a PDF, a Word file or a Google Docs link in it, and it cleans up the leftover formatting.
 
-Lines break where you'd naturally pause. Not mid-sentence. Not mid-thought.
+Long lines end at sentences and clauses, where you would take a breath.
 
-The scroll follows your rhythm. Speed up, slow down, take a breath. It waits for you.
+The script scrolls at the speed you set. You can change the speed while you read, and pause when you need to.
 
-Flip it for a glass teleprompter. Go fullscreen for the big stage. Control everything from your keyboard.
+If you read from teleprompter glass, mirror the text and it reads the right way round in the reflection.
 
-No signup. No download. Open your browser and go.
+There is no account to make, and your script stays in this browser.
 
-Your audience sees confidence. Not someone reading off a screen.
-
-That's the difference. That's ReadScript.`);
+Now it is your turn. Start a new script and write your own words.`);
   };
 
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
@@ -186,17 +184,7 @@ That's the difference. That's ReadScript.`);
         onDelete={deleteScript}
       />
 
-      <main className="relative flex min-w-0 flex-1 flex-col">
-        {/* Atmospheric glow — subtle purple bloom */}
-        <div className="pointer-events-none absolute top-[20%] right-[10%] -translate-y-1/2 z-0">
-          <div className="h-[400px] w-[400px] rounded-full blur-[150px]" style={{ background: "radial-gradient(circle, rgba(120,80,255,0.04) 0%, transparent 70%)" }} />
-        </div>
-        <div className="pointer-events-none absolute bottom-[20%] left-[5%] z-0">
-          <div className="h-[300px] w-[300px] rounded-full blur-[120px]" style={{ background: "radial-gradient(circle, rgba(56,189,248,0.03) 0%, transparent 70%)" }} />
-        </div>
-        {/* Grain texture */}
-        <div className="grain-overlay pointer-events-none absolute inset-0 z-0 opacity-30" />
-
+      <main className="flex min-w-0 flex-1 flex-col">
         <EditorTopBar
           sidebarOpen={sidebarOpen}
           hasContent={hasContent}
@@ -210,14 +198,15 @@ That's the difference. That's ReadScript.`);
           onStart={handleStart}
         />
 
-        <div className="relative z-10 flex-1 overflow-y-auto editor-scroll">
+        <div className="flex-1 overflow-y-auto editor-scroll">
           <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-10 md:px-12 md:py-14 lg:px-14 lg:py-16">
             <input
               type="text"
               value={title}
               onChange={(e) => editActiveScript({ title: e.target.value })}
+              aria-label="Title"
               placeholder="Untitled script"
-              className="mb-4 w-full bg-transparent text-2xl font-extrabold tracking-tight text-white placeholder-[#8e8e98] outline-none sm:mb-5 sm:text-3xl md:text-4xl lg:text-5xl"
+              className="mb-4 w-full bg-transparent text-2xl font-semibold tracking-tight text-white placeholder-[#8e8e98] outline-none sm:mb-5 sm:text-3xl md:text-4xl lg:text-5xl"
             />
 
             {!hasContent && (
@@ -239,8 +228,9 @@ That's the difference. That's ReadScript.`);
               value={content}
               onChange={(e) => editActiveScript({ content: e.target.value })}
               onPaste={handlePaste}
+              aria-label="Script"
               placeholder={hasContent ? "" : "Begin your script here..."}
-              className="editor-scroll min-h-[45vh] w-full resize-none bg-transparent text-[15px] leading-[1.9] text-white/90 placeholder-[#8e8e98] outline-none sm:min-h-[50vh] sm:text-[17px] md:text-[18px] md:leading-[2]"
+              className="field-sizing-content min-h-[45vh] w-full resize-none bg-transparent text-[15px] leading-[1.9] text-white/90 placeholder-[#8e8e98] outline-none sm:min-h-[50vh] sm:text-[17px] md:text-[18px] md:leading-[2]"
               autoFocus={hasContent}
             />
           </div>

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { MAIN_BUTTON } from "@/components/landing/parts";
 import { ReadScriptLogo } from "@/components/ReadScriptLogo";
-import { Play, Type, Clock, Download, PanelLeftClose, PanelLeftOpen, Hash, ListOrdered, Eraser } from "lucide-react";
+import { Download, PanelLeftClose, PanelLeftOpen, Hash, ListOrdered, Eraser } from "lucide-react";
 
 interface EditorTopBarProps {
   sidebarOpen: boolean;
@@ -58,14 +59,9 @@ export function EditorTopBar({ sidebarOpen, hasContent, wordCount, readMins, onT
       {/* Right: stats + export + start */}
       <div className="flex items-center gap-2 sm:gap-3">
         {hasContent && (
-          <div className="flex items-center gap-2.5">
-            <span className="hidden items-center gap-1.5 text-[13px] text-[#a1a1aa] sm:flex">
-              <Type size={13} />
-              {wordCount} words
-            </span>
-            <span className="hidden items-center gap-1.5 text-[13px] text-[#a1a1aa] sm:flex">
-              <Clock size={13} />~{readMins}m
-            </span>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-[13px] text-[#a1a1aa] sm:block">{wordCount} words</span>
+            <span className="hidden text-[13px] text-[#a1a1aa] sm:block">About {readMins} min</span>
             <button onClick={onExport} className="flex items-center gap-1 rounded-md p-1.5 text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white" title="Export as .txt">
               <Download size={16} />
             </button>
@@ -74,9 +70,8 @@ export function EditorTopBar({ sidebarOpen, hasContent, wordCount, readMins, onT
         <button
           onClick={onStart}
           disabled={!hasContent}
-          className="btn-start group flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50 sm:px-6"
+          className={`${MAIN_BUTTON} disabled:cursor-not-allowed disabled:bg-white disabled:opacity-50`}
         >
-          <Play size={14} fill="currentColor" className="hidden transition-transform duration-200 group-hover:scale-110 group-active:scale-95 sm:block" />
           Start
         </button>
       </div>

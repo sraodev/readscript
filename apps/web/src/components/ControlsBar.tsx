@@ -124,7 +124,7 @@ export default function ControlsBar({
           <ChevronLeft size={14} />
         </button>
         <span
-          className={`w-5 shrink-0 text-center font-mono text-xs ${theme.ctrlText}`}
+          className={`w-5 shrink-0 text-center text-xs tabular-nums ${theme.ctrlText}`}
         >
           {scrollSpeed}
         </span>
@@ -180,13 +180,13 @@ export default function ControlsBar({
           <FlipHorizontal size={14} />
         </button>
 
-        {/* Reverse — desktop */}
+        {/* Upside down — desktop */}
         <button
           onClick={onToggleFlip}
           className={`hidden shrink-0 rounded-lg p-1.5 transition-colors sm:block ${
             flipVertical ? theme.ctrlActive : `${theme.ctrlText} ${theme.ctrlHover}`
           }`}
-          title="Reverse (R)"
+          title="Upside down (R)"
         >
           <FlipVertical size={14} />
         </button>
@@ -199,7 +199,7 @@ export default function ControlsBar({
               ? theme.ctrlActive
               : `${theme.ctrlText} ${theme.ctrlHover}`
           }`}
-          title="Fullscreen (F)"
+          title="Full screen (F)"
         >
           {isFullscreen ? <Minimize size={14} /> : <Maximize size={14} />}
         </button>
@@ -234,7 +234,7 @@ export default function ControlsBar({
         <button
           onClick={onReset}
           className={`shrink-0 rounded-lg p-1.5 ${theme.ctrlText} ${theme.ctrlHover}`}
-          title="Reset"
+          title="Back to the start"
         >
           <RotateCcw size={14} />
         </button>

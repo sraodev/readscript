@@ -22,7 +22,6 @@ import SettingsDrawer from "./SettingsDrawer";
 import ControlsBar from "./ControlsBar";
 import GlassControls from "./GlassControls";
 import TeleprompterLine from "./TeleprompterLine";
-import { Timer } from "lucide-react";
 
 interface TeleprompterViewProps {
   onExit: () => void;
@@ -422,7 +421,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
             </div>
           </div>
           <div
-            className={`mt-10 text-sm tracking-widest uppercase ${theme.muted}`}
+            className={`mt-10 text-sm ${theme.muted}`}
           >
             Tap to skip
           </div>
@@ -437,28 +436,13 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
           ...(flipVertical ? { transform: "scaleY(-1)" } : {}),
         }}
       >
-        {/* Focus band — gradient glow zone around reading line */}
-        {!preview && (
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: "-2em",
-              bottom: "-2em",
-              background: `linear-gradient(to bottom, transparent, ${highlightColor}06 35%, ${highlightColor}0a 50%, ${highlightColor}06 65%, transparent)`,
-            }}
-          />
-        )}
         {/* Bold arrow pointer — left edge */}
         <div
-          className={preview ? undefined : `reading-pointer ${isPlaying ? "" : "paused"}`}
           style={{
             position: "absolute",
             left: `max(0.25rem, calc(${marginX}% - 2.5rem))`,
             top: "50%",
             transform: "translateY(-50%)",
-            filter: preview ? undefined : `drop-shadow(0 0 6px ${highlightColor}40)`,
           }}
         >
           <svg
@@ -477,19 +461,6 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
             />
           </svg>
         </div>
-        {/* Guide line — horizontal rule at reading position */}
-        {!preview && (
-          <div
-            style={{
-              position: "absolute",
-              left: `calc(${marginX}% + 1rem)`,
-              right: `calc(${marginX}% + 1rem)`,
-              height: "2px",
-              borderRadius: "1px",
-              background: `linear-gradient(to right, ${highlightColor}30, ${highlightColor}12 40%, transparent 80%)`,
-            }}
-          />
-        )}
       </div>
 
       {!preview && (
@@ -563,7 +534,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
 
       {/* ───── Progress bar ───── */}
       <div
-        className={`fixed left-0 top-0 z-20 h-[2px] transition-all duration-300 ${
+        className={`fixed left-0 top-0 z-20 h-[2px] transition-[width,opacity] duration-300 ${
           controlsVisible ? "opacity-100" : "opacity-0"
         }`}
         style={{
@@ -575,7 +546,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
       {/* ───── Timer display ───── */}
       {!preview && (
         <div
-          className={`fixed right-2 top-2 z-20 flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-xs backdrop-blur-sm transition-all duration-500 sm:right-4 sm:top-3 sm:px-2.5 ${
+          className={`fixed right-2 top-2 z-20 flex items-center gap-2 rounded-lg px-2 py-1 text-xs tabular-nums backdrop-blur-sm transition-opacity duration-500 sm:right-4 sm:top-3 sm:px-2.5 ${
             controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
           } ${theme.timerBg}`}
           style={{
@@ -591,15 +562,11 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
               : {}),
           }}
         >
-          <Timer size={11} className="hidden sm:block" />
           <span>{formatTime(elapsedSeconds)}</span>
           {estimatedRemaining !== null && (
-            <>
-              <span className={`hidden sm:inline ${theme.muted}`}>/</span>
-              <span className={`hidden sm:inline ${theme.subtle}`}>
-                -{formatTime(estimatedRemaining)}
-              </span>
-            </>
+            <span className={`hidden sm:inline ${theme.subtle}`}>
+              -{formatTime(estimatedRemaining)}
+            </span>
           )}
         </div>
       )}
@@ -634,7 +601,7 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
       {/* ───── Section markers panel ───── */}
       {showSections && sections.length > 0 && (
         <div
-          className={`fixed left-2 top-1/2 z-30 -translate-y-1/2 transition-all duration-300 sm:left-3 ${
+          className={`fixed left-2 top-1/2 z-30 -translate-y-1/2 transition-opacity duration-300 sm:left-3 ${
             controlsVisible
               ? "opacity-100"
               : "opacity-0 pointer-events-none"
@@ -667,11 +634,11 @@ export function Teleprompter({ content, settings, updateSettings, onExit, backdr
                 <button
                   key={section.lineIndex}
                   onClick={() => jumpToLine(section.lineIndex)}
-                  className={`rounded-lg px-2 py-1.5 text-left text-[13px] leading-tight transition-all truncate sm:px-2.5 ${
+                  className={`rounded-lg px-2 py-1.5 text-left text-[13px] leading-tight transition-colors truncate sm:px-2.5 ${
                     isCurrent
                       ? isLight
-                        ? "bg-black/10 text-black font-medium"
-                        : "bg-white/10 text-white font-medium"
+                        ? "bg-black/10 text-black"
+                        : "bg-white/10 text-white"
                       : theme.subtleHover
                   }`}
                   title={section.label}

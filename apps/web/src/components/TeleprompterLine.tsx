@@ -15,7 +15,7 @@ interface TeleprompterLineProps {
   textColor: string;
   highlightColor: string;
   textAlign: TextAlign;
-  /** On the website: no glow, and lighter headings. */
+  /** On the website: lighter headings. */
   plain: boolean;
   /** Draws the words. Gets how many lines away this one is: 0 is being read, below 0 has been. */
   render?: (line: string, ahead: number) => ReactNode;
@@ -35,8 +35,8 @@ function getLineOpacity(distance: number, isPast: boolean, isActive: boolean): n
 }
 
 /**
- * Single teleprompter line with active-line glow, directional opacity,
- * and scale effects. Extracted for readability and single responsibility.
+ * Single teleprompter line with directional opacity and scale.
+ * Extracted for readability and single responsibility.
  */
 const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
   (
@@ -65,7 +65,7 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
     return (
       <div
         ref={ref}
-        className={`relative cursor-pointer transition-[opacity,color,transform] duration-300 ${isActive && !plain ? "line-active" : ""}`}
+        className="cursor-pointer transition-[opacity,color,transform] duration-300"
         onClick={(e) => {
           e.stopPropagation();
           onJump(index);
@@ -83,9 +83,6 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
           padding: heading ? "0.4em 0 0.2em" : "0.2em 0",
           color: isActive ? highlightColor : textColor,
           opacity,
-          textShadow: isActive && !plain
-            ? `0 0 30px ${highlightColor}50, 0 0 60px ${highlightColor}25, 0 0 100px ${highlightColor}10`
-            : "none",
           transform: isActive ? "scale(1.02)" : "scale(1)",
           transformOrigin:
             textAlign === "left"
@@ -96,17 +93,6 @@ const TeleprompterLine = forwardRef<HTMLDivElement, TeleprompterLineProps>(
           letterSpacing: heading ? "0.01em" : undefined,
         }}
       >
-        {/* Soft radial glow behind active line */}
-        {isActive && !plain && (
-          <div
-            className="pointer-events-none absolute inset-0 -z-10"
-            style={{
-              background: `radial-gradient(ellipse 80% 100% at 50% 50%, ${highlightColor}08 0%, transparent 70%)`,
-              margin: "-0.3em -1em",
-              borderRadius: "0.5em",
-            }}
-          />
-        )}
         {render ? render(displayLine(line), index - currentLine) : displayLine(line)}
       </div>
     );

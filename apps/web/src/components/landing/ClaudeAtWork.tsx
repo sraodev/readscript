@@ -22,7 +22,7 @@ export function ClaudeAtWork({ moving = false }: { moving?: boolean }) {
         </p>
         <div style={at(1, 4)}>
           <p className="text-sm text-[#a1a1aa]">Claude used</p>
-          <p className="mt-1 font-mono text-[15px] text-[#c4b5fd]">create_script</p>
+          <p className="mt-1 font-mono text-[15px]">create_script</p>
         </div>
         <p style={at(2, 4)}>The toast is saved in ReadScript as “Maya’s Birthday Toast”.</p>
       </div>

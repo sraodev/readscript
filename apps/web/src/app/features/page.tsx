@@ -24,7 +24,7 @@ const FEATURES = [
           Write a 30-second toast for Maya’s birthday and put it in ReadScript.
         </p>
         <p className="mr-auto max-w-[300px] text-left leading-relaxed text-[#b7b8c1]">
-          <span className="block font-mono text-sm text-[#c4b5fd]">create_script</span>
+          <span className="block font-mono text-sm text-white">create_script</span>
           The toast is saved in ReadScript as “Maya’s Birthday Toast”.
         </p>
       </div>

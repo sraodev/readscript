@@ -129,7 +129,7 @@ export default function MacPage() {
           </h2>
           <p className="mt-4 max-w-[600px] leading-relaxed text-[#b7b8c1]">
             Turn on Record video, check yourself in the preview and press the red button. The video ends with the script and
-            is saved in your Movies folder. Your words are in it, but the script is not.
+            is saved in your Movies folder. It has your voice, and the script does not show in it.
           </p>
         </div>
         <div className="flex aspect-2/1 justify-center rounded-2xl border border-white/15 bg-linear-to-b from-[#26262c] to-[#0d0d10]">
